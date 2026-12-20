@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": "B33586017"
+  },
+  "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+  },
+  "invoiceNumber": "SA-2026-0433",
+  "issueDate": null,
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Limpieza de oficinas (mes)",
+      "quantity": "1",
+      "unitPrice": "720.00",
+      "amount": "720.00"
+    },
+    {
+      "description": "Material de limpieza",
+      "quantity": "1",
+      "unitPrice": "85.50",
+      "amount": "85.50"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "805.50",
+  "taxRate": "21",
+  "taxAmount": "169.16",
+  "total": "974.66",
+  "expectedIssues": [
+    "MISSING_ISSUE_DATE"
+  ]
+}

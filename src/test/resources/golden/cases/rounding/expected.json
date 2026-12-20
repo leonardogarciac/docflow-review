@@ -1,0 +1,40 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+  },
+  "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+  },
+  "invoiceNumber": "IM-2026-0127",
+  "issueDate": "2026-09-14",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Cable de red a granel (m)",
+      "quantity": "2.5",
+      "unitPrice": "3.35",
+      "amount": "8.38"
+    },
+    {
+      "description": "Conector RJ45 suelto",
+      "quantity": "7",
+      "unitPrice": "0.145",
+      "amount": "1.02"
+    },
+    {
+      "description": "Switch de 8 puertos",
+      "quantity": "1",
+      "unitPrice": "141.10",
+      "amount": "141.10"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "150.50",
+  "taxRate": "21",
+  "taxAmount": "31.61",
+  "total": "182.11",
+  "expectedIssues": []
+}

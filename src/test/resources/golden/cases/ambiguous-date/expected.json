@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+  },
+  "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+  },
+  "invoiceNumber": "TL-2026-0245",
+  "issueDate": null,
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Reparación de maquinaria",
+      "quantity": "1",
+      "unitPrice": "380.00",
+      "amount": "380.00"
+    },
+    {
+      "description": "Piezas de repuesto",
+      "quantity": "3",
+      "unitPrice": "64.90",
+      "amount": "194.70"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "574.70",
+  "taxRate": "21",
+  "taxAmount": "120.69",
+  "total": "695.39",
+  "expectedIssues": [
+    "AMBIGUOUS_DATE"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Papelería Inventada Centro S.L.",
+    "taxId": "B22674857"
+  },
+  "customer": {
+    "name": "Ayuntamiento Ficticio de Villademo",
+    "taxId": "S4900015A"
+  },
+  "invoiceNumber": "PC-2026-0075",
+  "issueDate": "2026-05-18",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Libro de texto de primaria (pack)",
+      "quantity": "12",
+      "unitPrice": "28.75",
+      "amount": "345.00"
+    },
+    {
+      "description": "Cuaderno de ejercicios",
+      "quantity": "30",
+      "unitPrice": "3.20",
+      "amount": "96.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "441.00",
+  "taxRate": "4",
+  "taxAmount": "17.64",
+  "total": "458.64",
+  "expectedIssues": []
+}

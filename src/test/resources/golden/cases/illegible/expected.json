@@ -1,0 +1,30 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": null
+  },
+  "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": null
+  },
+  "invoiceNumber": null,
+  "issueDate": null,
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Cartucho de impresora láser",
+      "quantity": "2",
+      "unitPrice": "24.00",
+      "amount": "48.00"
+    }
+  ],
+  "discountAmount": null,
+  "subtotal": null,
+  "taxRate": "21",
+  "taxAmount": null,
+  "total": null,
+  "expectedIssues": [
+    "ILLEGIBLE"
+  ]
+}

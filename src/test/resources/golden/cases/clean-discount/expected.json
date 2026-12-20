@@ -1,0 +1,34 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Consultoría Demo Mediterráneo S.L.",
+    "taxId": "B51730943"
+  },
+  "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+  },
+  "invoiceNumber": "CM-2026-0058",
+  "issueDate": "2026-08-24",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Consultoría de procesos (jornada)",
+      "quantity": "10",
+      "unitPrice": "30.00",
+      "amount": "300.00"
+    },
+    {
+      "description": "Informe de diagnóstico",
+      "quantity": "4",
+      "unitPrice": "50.00",
+      "amount": "200.00"
+    }
+  ],
+  "discountAmount": "50.00",
+  "subtotal": "450.00",
+  "taxRate": "21",
+  "taxAmount": "94.50",
+  "total": "544.50",
+  "expectedIssues": []
+}

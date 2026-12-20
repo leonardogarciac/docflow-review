@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: IM-2027-0001
+Fecha de emisión: 15/02/2027
+
+EMISOR
+Informática Ejemplo Meseta S.L.
+NIF: B60452190
+Calle Imaginaria 30, 00008 Villademo
+
+CLIENTE
+Clínica Veterinaria Simulada S.L.
+NIF: B44378263
+Calle del Dato Falso 2, 00012 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Soporte técnico anual                            1     1.200,00        1.200,00
+Alta de usuario                                  4        15,00           60,00
+-------------------------------------------------------------------------------
+                                                     Base imponible: 1.260,00 €
+                                                              IVA 21%: 264,60 €
+                                                      TOTAL FACTURA: 1.524,60 €
+
+Forma de pago: transferencia bancaria

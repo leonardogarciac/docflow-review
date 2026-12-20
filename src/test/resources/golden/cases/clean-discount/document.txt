@@ -1,0 +1,25 @@
+FACTURA
+Nº de factura: CM-2026-0058
+Fecha de emisión: 24/08/2026
+
+EMISOR
+Consultoría Demo Mediterráneo S.L.
+NIF: B51730943
+Calle Sintética 21, 00004 Villademo
+
+CLIENTE
+Hostelería Prueba Ribera S.L.
+NIF: B46192373
+Avenida de la Muestra 5, 00002 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Consultoría de procesos (jornada)               10        30,00          300,00
+Informe de diagnóstico                           4        50,00          200,00
+-------------------------------------------------------------------------------
+                                                  Descuento comercial: -50,00 €
+                                                       Base imponible: 450,00 €
+                                                               IVA 21%: 94,50 €
+                                                        TOTAL FACTURA: 544,50 €
+
+Forma de pago: transferencia bancaria

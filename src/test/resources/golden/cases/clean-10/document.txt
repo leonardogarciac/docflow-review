@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: DS-2026-0318
+Fecha de emisión: 21/04/2026
+
+EMISOR
+Distribuciones Falsas del Sur S.A.
+NIF: A41205634
+Camino Ficticio km 4, 00007 Villademo
+
+CLIENTE
+Construcciones Muestra Ebro S.A.
+NIF: A52887106
+Carretera Sintética 15, 00011 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Menú de catering corporativo                    25        11,80          295,00
+Servicio de camarero (hora)                      6        22,00          132,00
+-------------------------------------------------------------------------------
+                                                       Base imponible: 427,00 €
+                                                               IVA 10%: 42,70 €
+                                                        TOTAL FACTURA: 469,70 €
+
+Forma de pago: transferencia bancaria

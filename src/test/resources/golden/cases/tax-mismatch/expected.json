@@ -1,0 +1,30 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Distribuciones Falsas del Sur S.A.",
+    "taxId": "A41205634"
+  },
+  "customer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+  },
+  "invoiceNumber": "DS-2026-0355",
+  "issueDate": "2026-10-26",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Palé de producto embalado",
+      "quantity": "2",
+      "unitPrice": "500.00",
+      "amount": "1000.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1000.00",
+  "taxRate": "21",
+  "taxAmount": "201.00",
+  "total": "1201.00",
+  "expectedIssues": [
+    "TAX_MISMATCH"
+  ]
+}

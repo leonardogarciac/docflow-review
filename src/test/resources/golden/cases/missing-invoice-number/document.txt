@@ -1,0 +1,23 @@
+FACTURA
+Fecha de emisión: 22/06/2026
+
+EMISOR
+Consultoría Demo Mediterráneo S.L.
+NIF: B51730943
+Calle Sintética 21, 00004 Villademo
+
+CLIENTE
+Ayuntamiento Ficticio de Villademo
+NIF: S4900015A
+Plaza Mayor Inventada 1, 00010 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Asesoría mensual                                 1       950,00          950,00
+Informe trimestral                               1       300,00          300,00
+-------------------------------------------------------------------------------
+                                                     Base imponible: 1.250,00 €
+                                                              IVA 21%: 262,50 €
+                                                      TOTAL FACTURA: 1.512,50 €
+
+Forma de pago: transferencia bancaria

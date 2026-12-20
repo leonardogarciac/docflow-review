@@ -1,0 +1,23 @@
+FACTURA
+Nº de factura: DS-2026-0355
+Fecha de emisión: 26/10/2026
+
+EMISOR
+Distribuciones Falsas del Sur S.A.
+NIF: A41205634
+Camino Ficticio km 4, 00007 Villademo
+
+CLIENTE
+Talleres Imaginarios Levante S.A.
+NIF: A39027180
+Polígono Inventado, nave 8, 00003 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Palé de producto embalado                        2       500,00        1.000,00
+-------------------------------------------------------------------------------
+                                                     Base imponible: 1.000,00 €
+                                                              IVA 21%: 201,00 €
+                                                      TOTAL FACTURA: 1.201,00 €
+
+Forma de pago: transferencia bancaria

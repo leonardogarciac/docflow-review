@@ -1,0 +1,28 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Academia Ficticia Cantábrico S.L.",
+    "taxId": "B36819423"
+  },
+  "customer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+  },
+  "invoiceNumber": "AC-2026-0031",
+  "issueDate": "2026-06-15",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Curso de formación reglada (20 h)",
+      "quantity": "1",
+      "unitPrice": "1800.00",
+      "amount": "1800.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1800.00",
+  "taxRate": "0",
+  "taxAmount": "0.00",
+  "total": "1800.00",
+  "expectedIssues": []
+}

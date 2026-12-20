@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+  },
+  "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+  },
+  "invoiceNumber": "IM-2027-0001",
+  "issueDate": "2027-02-15",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Soporte técnico anual",
+      "quantity": "1",
+      "unitPrice": "1200.00",
+      "amount": "1200.00"
+    },
+    {
+      "description": "Alta de usuario",
+      "quantity": "4",
+      "unitPrice": "15.00",
+      "amount": "60.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1260.00",
+  "taxRate": "21",
+  "taxAmount": "264.60",
+  "total": "1524.60",
+  "expectedIssues": [
+    "FUTURE_DATE"
+  ]
+}

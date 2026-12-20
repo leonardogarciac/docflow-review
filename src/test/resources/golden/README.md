@@ -60,7 +60,15 @@ El caso `rounding` ejerce el redondeo HALF_UP tanto en líneas (`2.5 × 3.35 = 8
 
 ### Formato de los documentos
 
-Los importes de `document.txt` van en formato español (`1.210,00 €`, cantidades `2,5`), salvo `foreign-currency`, en formato anglosajón (`1,778.70 USD`). Las fechas son `dd/mm/aaaa`; en todos los casos salvo `ambiguous-date` el día es mayor que 12 para que no haya ambigüedad. Los NIF se escriben sin separadores.
+Los importes de `document.txt` van en formato español (`1.210,00 €`, cantidades `2,5`), salvo `foreign-currency`, en formato anglosajón (`1,778.70 USD`). Las fechas se generaron como `dd/mm/aaaa`, pero eso describe cómo se crearon los documentos sintéticos, **no una regla que el extractor pueda asumir** (véase «Norma sobre fechas»). Los NIF se escriben sin separadores.
+
+## Norma sobre fechas
+
+El extractor **no asume el locale ni el formato español de una fecha**. Una fecha como `03/04/2026`, sin contexto que la desambigüe, puede ser el 3 de abril o el 4 de marzo: debe marcarse `AMBIGUOUS_DATE` y `issueDate` queda a `null`; no se convierte a una fecha ISO adivinada.
+
+- `dd/mm/aaaa` describe cómo se generaron los documentos sintéticos, no una regla de interpretación.
+- Solo se convierte a ISO una fecha que el propio documento hace inequívoca: un día mayor que 12 (p. ej. `16/03/2026` solo puede ser día/mes), un mes escrito con letras o un contexto explícito del formato. Por eso en todos los casos salvo `ambiguous-date` el día es mayor que 12.
+- `ambiguous-date` (`03/04/2026`) es el caso que juzga esta norma.
 
 ## Fecha de referencia
 

@@ -1,0 +1,34 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Distribuciones Falsas del Sur S.A.",
+    "taxId": "A41205634"
+  },
+  "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+  },
+  "invoiceNumber": "DS-2026-0318",
+  "issueDate": "2026-04-21",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Menú de catering corporativo",
+      "quantity": "25",
+      "unitPrice": "11.80",
+      "amount": "295.00"
+    },
+    {
+      "description": "Servicio de camarero (hora)",
+      "quantity": "6",
+      "unitPrice": "22.00",
+      "amount": "132.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "427.00",
+  "taxRate": "10",
+  "taxAmount": "42.70",
+  "total": "469.70",
+  "expectedIssues": []
+}

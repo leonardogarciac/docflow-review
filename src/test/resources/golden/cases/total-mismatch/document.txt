@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: SA-2026-0412
+Fecha de emisión: 19/10/2026
+
+EMISOR
+Servicios Sintéticos Atlántico S.L.
+NIF: B33586017
+Calle del Ejemplo 7, 00006 Villademo
+
+CLIENTE
+Clínica Veterinaria Simulada S.L.
+NIF: B44378263
+Calle del Dato Falso 2, 00012 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Mantenimiento de equipos (hora)                 10        45,00          450,00
+Revisión de instalaciones                        1       550,00          550,00
+-------------------------------------------------------------------------------
+                                                     Base imponible: 1.000,00 €
+                                                              IVA 21%: 210,00 €
+                                                      TOTAL FACTURA: 1.120,00 €
+
+Forma de pago: transferencia bancaria

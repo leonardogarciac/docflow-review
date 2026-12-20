@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+  },
+  "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+  },
+  "invoiceNumber": "IM-2026-0161",
+  "issueDate": "2026-11-17",
+  "currency": "USD",
+  "lines": [
+    {
+      "description": "Licencia de software (anual)",
+      "quantity": "3",
+      "unitPrice": "450.00",
+      "amount": "1350.00"
+    },
+    {
+      "description": "Soporte premium",
+      "quantity": "1",
+      "unitPrice": "120.00",
+      "amount": "120.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1470.00",
+  "taxRate": "21",
+  "taxAmount": "308.70",
+  "total": "1778.70",
+  "expectedIssues": [
+    "UNSUPPORTED_CURRENCY"
+  ]
+}

@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: TL-2026-0245
+Fecha de emisión: 03/04/2026
+
+EMISOR
+Talleres Imaginarios Levante S.A.
+NIF: A39027180
+Polígono Inventado, nave 8, 00003 Villademo
+
+CLIENTE
+Hostelería Prueba Ribera S.L.
+NIF: B46192373
+Avenida de la Muestra 5, 00002 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Reparación de maquinaria                         1       380,00          380,00
+Piezas de repuesto                               3        64,90          194,70
+-------------------------------------------------------------------------------
+                                                       Base imponible: 574,70 €
+                                                              IVA 21%: 120,69 €
+                                                        TOTAL FACTURA: 695,39 €
+
+Forma de pago: transferencia bancaria

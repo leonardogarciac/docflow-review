@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Papelería Inventada Centro S.L.",
+    "taxId": null
+  },
+  "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+  },
+  "invoiceNumber": "PC-2026-0088",
+  "issueDate": "2026-05-25",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Resma de papel A4 (caja 5)",
+      "quantity": "6",
+      "unitPrice": "23.40",
+      "amount": "140.40"
+    },
+    {
+      "description": "Archivador de palanca",
+      "quantity": "20",
+      "unitPrice": "2.15",
+      "amount": "43.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "183.40",
+  "taxRate": "21",
+  "taxAmount": "38.51",
+  "total": "221.91",
+  "expectedIssues": [
+    "MISSING_ISSUER_TAX_ID"
+  ]
+}

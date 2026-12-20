@@ -1,0 +1,25 @@
+FACTURA RECTIFICATIVA
+Nº de factura: RF-2026-0004
+Rectifica la factura nº: FA-2026-0099
+Fecha de emisión: 27/04/2026
+
+EMISOR
+Suministros Ficticios Norte S.L.
+NIF: B28401560
+Calle del Ejemplo 12, 00001 Villademo
+
+CLIENTE
+Hostelería Prueba Ribera S.L.
+NIF: B46192373
+Avenida de la Muestra 5, 00002 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Devolución: tóner negro compatible              -2        42,90          -85,80
+Devolución: papel térmico 80 mm                 -1        18,50          -18,50
+-------------------------------------------------------------------------------
+                                                      Base imponible: -104,30 €
+                                                              IVA 21%: -21,90 €
+                                                       TOTAL FACTURA: -126,20 €
+
+Forma de pago: transferencia bancaria

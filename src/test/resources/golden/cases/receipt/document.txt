@@ -1,0 +1,16 @@
+SUPERMERCADO DEMO LEVANTE S.L.
+CIF: B27503986
+Calle Ficticia 3, 00013 Villademo
+
+TICKET DE VENTA
+Ticket: 004512        Caja: 02
+Fecha: 14/12/2026     Hora: 18:42
+------------------------------------------
+Pan de barra            2 x 0,85       1,70
+Leche entera 1 l        6 x 0,95       5,70
+Manzanas golden       1,2 kg x 2,50    3,00
+------------------------------------------
+TOTAL (IVA incluido):         10,40 EUR
+Pago con tarjeta
+
+GRACIAS POR SU VISITA

@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Consultoría Demo Mediterráneo S.L.",
+    "taxId": "B51730943"
+  },
+  "customer": {
+    "name": "Ayuntamiento Ficticio de Villademo",
+    "taxId": "S4900015A"
+  },
+  "invoiceNumber": null,
+  "issueDate": "2026-06-22",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Asesoría mensual",
+      "quantity": "1",
+      "unitPrice": "950.00",
+      "amount": "950.00"
+    },
+    {
+      "description": "Informe trimestral",
+      "quantity": "1",
+      "unitPrice": "300.00",
+      "amount": "300.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1250.00",
+  "taxRate": "21",
+  "taxAmount": "262.50",
+  "total": "1512.50",
+  "expectedIssues": [
+    "MISSING_INVOICE_NUMBER"
+  ]
+}

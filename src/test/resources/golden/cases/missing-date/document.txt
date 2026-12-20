@@ -1,0 +1,23 @@
+FACTURA
+Nº de factura: SA-2026-0433
+
+EMISOR
+Servicios Sintéticos Atlántico S.L.
+NIF: B33586017
+Calle del Ejemplo 7, 00006 Villademo
+
+CLIENTE
+Construcciones Muestra Ebro S.A.
+NIF: A52887106
+Carretera Sintética 15, 00011 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Limpieza de oficinas (mes)                       1       720,00          720,00
+Material de limpieza                             1        85,50           85,50
+-------------------------------------------------------------------------------
+                                                       Base imponible: 805,50 €
+                                                              IVA 21%: 169,16 €
+                                                        TOTAL FACTURA: 974,66 €
+
+Forma de pago: transferencia bancaria

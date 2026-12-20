@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": "B33586017"
+  },
+  "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+  },
+  "invoiceNumber": "SA-2026-0412",
+  "issueDate": "2026-10-19",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Mantenimiento de equipos (hora)",
+      "quantity": "10",
+      "unitPrice": "45.00",
+      "amount": "450.00"
+    },
+    {
+      "description": "Revisión de instalaciones",
+      "quantity": "1",
+      "unitPrice": "550.00",
+      "amount": "550.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "1000.00",
+  "taxRate": "21",
+  "taxAmount": "210.00",
+  "total": "1120.00",
+  "expectedIssues": [
+    "TOTAL_MISMATCH"
+  ]
+}

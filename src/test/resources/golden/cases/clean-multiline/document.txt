@@ -1,0 +1,27 @@
+FACTURA
+Nº de factura: TL-2026-0210
+Fecha de emisión: 20/07/2026
+
+EMISOR
+Talleres Imaginarios Levante S.A.
+NIF: A39027180
+Polígono Inventado, nave 8, 00003 Villademo
+
+CLIENTE
+Clínica Veterinaria Simulada S.L.
+NIF: B44378263
+Calle del Dato Falso 2, 00012 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Soporte metálico de pared                        8        14,35          114,80
+Tornillería inox (bolsa 100)                     3         6,80           20,40
+Panel de aluminio 1 m²                         2,5        37,20           93,00
+Mano de obra de montaje (hora)                 5,5        38,00          209,00
+Transporte                                       1        45,00           45,00
+-------------------------------------------------------------------------------
+                                                       Base imponible: 482,20 €
+                                                              IVA 21%: 101,26 €
+                                                        TOTAL FACTURA: 583,46 €
+
+Forma de pago: transferencia bancaria

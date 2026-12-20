@@ -1,0 +1,25 @@
+FACTURA
+Nº de factura: IM-2026-0127
+Fecha de emisión: 14/09/2026
+
+EMISOR
+Informática Ejemplo Meseta S.L.
+NIF: B60452190
+Calle Imaginaria 30, 00008 Villademo
+
+CLIENTE
+Construcciones Muestra Ebro S.A.
+NIF: A52887106
+Carretera Sintética 15, 00011 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Cable de red a granel (m)                      2,5         3,35            8,38
+Conector RJ45 suelto                             7        0,145            1,02
+Switch de 8 puertos                              1       141,10          141,10
+-------------------------------------------------------------------------------
+                                                       Base imponible: 150,50 €
+                                                               IVA 21%: 31,61 €
+                                                        TOTAL FACTURA: 182,11 €
+
+Forma de pago: transferencia bancaria

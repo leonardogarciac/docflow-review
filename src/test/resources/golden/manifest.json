@@ -1,0 +1,105 @@
+{
+  "referenceDate": "2026-12-20",
+  "cases": [
+    {
+      "id": "clean-21",
+      "category": "clean-21",
+      "description": "Factura correcta con IVA al 21 %; cuadra todo."
+    },
+    {
+      "id": "clean-10",
+      "category": "clean-10",
+      "description": "Factura correcta con IVA al 10 %."
+    },
+    {
+      "id": "clean-4",
+      "category": "clean-4",
+      "description": "Factura correcta con IVA al 4 %."
+    },
+    {
+      "id": "clean-exempt",
+      "category": "clean-exempt",
+      "description": "Factura exenta de IVA; taxRate 0 y taxAmount 0.00."
+    },
+    {
+      "id": "clean-multiline",
+      "category": "clean-multiline",
+      "description": "Varias líneas con cantidades y precios distintos."
+    },
+    {
+      "id": "clean-discount",
+      "category": "clean-discount",
+      "description": "Descuento comercial aplicado antes de impuestos; cuadra."
+    },
+    {
+      "id": "rounding",
+      "category": "rounding",
+      "description": "Importes con redondeo al céntimo que cuadran por redondeo correcto (HALF_UP)."
+    },
+    {
+      "id": "total-mismatch",
+      "category": "total-mismatch",
+      "description": "Base + IVA no da el total impreso (1000,00 + 210,00 impreso como 1120,00)."
+    },
+    {
+      "id": "tax-mismatch",
+      "category": "tax-mismatch",
+      "description": "El IVA impreso (201,00) no es el 21 % de la base (1000,00); el total suma base + IVA impreso."
+    },
+    {
+      "id": "missing-tax-id",
+      "category": "missing-tax-id",
+      "description": "Sin NIF del emisor."
+    },
+    {
+      "id": "missing-invoice-number",
+      "category": "missing-invoice-number",
+      "description": "Sin número de factura."
+    },
+    {
+      "id": "missing-date",
+      "category": "missing-date",
+      "description": "Sin fecha de emisión (ninguna fecha en el documento)."
+    },
+    {
+      "id": "ambiguous-date",
+      "category": "ambiguous-date",
+      "description": "Fecha 03/04/2026 sin contexto que la desambigüe; issueDate null."
+    },
+    {
+      "id": "future-date",
+      "category": "future-date",
+      "description": "Fecha de emisión en 2027 (posterior a referenceDate)."
+    },
+    {
+      "id": "credit-note",
+      "category": "credit-note",
+      "description": "Factura rectificativa con importes negativos (devolución parcial)."
+    },
+    {
+      "id": "duplicate-exact",
+      "category": "duplicate-exact",
+      "description": "Mismo emisor, número e importe que clean-21 (reenvío del mismo documento)."
+    },
+    {
+      "id": "duplicate-conflict",
+      "category": "duplicate-conflict",
+      "description": "Mismo emisor y número que clean-21 pero importe distinto."
+    },
+    {
+      "id": "illegible",
+      "category": "illegible",
+      "description": "Texto degradado; campos clave ilegibles a null."
+    },
+    {
+      "id": "receipt",
+      "category": "receipt",
+      "description": "Ticket de caja sin datos de factura."
+    },
+    {
+      "id": "foreign-currency",
+      "category": "foreign-currency",
+      "description": "Factura en USD."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+FACTURA
+Nº de factura: AC-2026-0031
+Fecha de emisión: 15/06/2026
+
+EMISOR
+Academia Ficticia Cantábrico S.L.
+NIF: B36819423
+Calle de Prueba 9, 00009 Villademo
+
+CLIENTE
+Talleres Imaginarios Levante S.A.
+NIF: A39027180
+Polígono Inventado, nave 8, 00003 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Curso de formación reglada (20 h)                1     1.800,00        1.800,00
+-------------------------------------------------------------------------------
+                                                     Base imponible: 1.800,00 €
+                         IVA 0% (operación exenta, art. 20 Ley 37/1992): 0,00 €
+                                                      TOTAL FACTURA: 1.800,00 €
+
+Forma de pago: transferencia bancaria

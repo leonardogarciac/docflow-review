@@ -1,0 +1,36 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+  },
+  "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+  },
+  "invoiceNumber": "FA-2026-0142",
+  "issueDate": "2026-03-16",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Papel térmico 80 mm (caja 50 uds)",
+      "quantity": "5",
+      "unitPrice": "18.50",
+      "amount": "92.50"
+    },
+    {
+      "description": "Tóner negro compatible",
+      "quantity": "2",
+      "unitPrice": "42.90",
+      "amount": "85.80"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "178.30",
+  "taxRate": "21",
+  "taxAmount": "37.44",
+  "total": "215.74",
+  "expectedIssues": [
+    "POSSIBLE_DUPLICATE_OF:clean-21"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "documentType": "RECEIPT",
+  "issuer": {
+    "name": "SUPERMERCADO DEMO LEVANTE S.L.",
+    "taxId": "B27503986"
+  },
+  "customer": {
+    "name": null,
+    "taxId": null
+  },
+  "invoiceNumber": null,
+  "issueDate": "2026-12-14",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Pan de barra",
+      "quantity": "2",
+      "unitPrice": "0.85",
+      "amount": "1.70"
+    },
+    {
+      "description": "Leche entera 1 l",
+      "quantity": "6",
+      "unitPrice": "0.95",
+      "amount": "5.70"
+    },
+    {
+      "description": "Manzanas golden",
+      "quantity": "1.2",
+      "unitPrice": "2.50",
+      "amount": "3.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": null,
+  "taxRate": null,
+  "taxAmount": null,
+  "total": "10.40",
+  "expectedIssues": [
+    "NOT_AN_INVOICE"
+  ]
+}

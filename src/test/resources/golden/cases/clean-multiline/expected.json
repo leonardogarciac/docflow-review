@@ -1,0 +1,52 @@
+{
+  "documentType": "INVOICE",
+  "issuer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+  },
+  "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+  },
+  "invoiceNumber": "TL-2026-0210",
+  "issueDate": "2026-07-20",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Soporte metálico de pared",
+      "quantity": "8",
+      "unitPrice": "14.35",
+      "amount": "114.80"
+    },
+    {
+      "description": "Tornillería inox (bolsa 100)",
+      "quantity": "3",
+      "unitPrice": "6.80",
+      "amount": "20.40"
+    },
+    {
+      "description": "Panel de aluminio 1 m²",
+      "quantity": "2.5",
+      "unitPrice": "37.20",
+      "amount": "93.00"
+    },
+    {
+      "description": "Mano de obra de montaje (hora)",
+      "quantity": "5.5",
+      "unitPrice": "38.00",
+      "amount": "209.00"
+    },
+    {
+      "description": "Transporte",
+      "quantity": "1",
+      "unitPrice": "45.00",
+      "amount": "45.00"
+    }
+  ],
+  "discountAmount": "0.00",
+  "subtotal": "482.20",
+  "taxRate": "21",
+  "taxAmount": "101.26",
+  "total": "583.46",
+  "expectedIssues": []
+}

@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: PC-2026-0075
+Fecha de emisión: 18/05/2026
+
+EMISOR
+Papelería Inventada Centro S.L.
+NIF: B22674857
+Plaza Falsa 3, 00005 Villademo
+
+CLIENTE
+Ayuntamiento Ficticio de Villademo
+NIF: S4900015A
+Plaza Mayor Inventada 1, 00010 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Libro de texto de primaria (pack)               12        28,75          345,00
+Cuaderno de ejercicios                          30         3,20           96,00
+-------------------------------------------------------------------------------
+                                                       Base imponible: 441,00 €
+                                                                IVA 4%: 17,64 €
+                                                        TOTAL FACTURA: 458,64 €
+
+Forma de pago: transferencia bancaria

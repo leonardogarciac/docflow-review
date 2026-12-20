@@ -1,0 +1,23 @@
+FACTURA
+Nº de factura: PC-2026-0088
+Fecha de emisión: 25/05/2026
+
+EMISOR
+Papelería Inventada Centro S.L.
+Plaza Falsa 3, 00005 Villademo
+
+CLIENTE
+Hostelería Prueba Ribera S.L.
+NIF: B46192373
+Avenida de la Muestra 5, 00002 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (EUR)
+-------------------------------------------------------------------------------
+Resma de papel A4 (caja 5)                       6        23,40          140,40
+Archivador de palanca                           20         2,15           43,00
+-------------------------------------------------------------------------------
+                                                       Base imponible: 183,40 €
+                                                               IVA 21%: 38,51 €
+                                                        TOTAL FACTURA: 221,91 €
+
+Forma de pago: transferencia bancaria

@@ -1,0 +1,24 @@
+FACTURA
+Nº de factura: IM-2026-0161
+Fecha de emisión: 17/11/2026
+
+EMISOR
+Informática Ejemplo Meseta S.L.
+NIF: B60452190
+Calle Imaginaria 30, 00008 Villademo
+
+CLIENTE
+Construcciones Muestra Ebro S.A.
+NIF: A52887106
+Carretera Sintética 15, 00011 Villademo
+
+DESCRIPCIÓN                                  CANT.   PRECIO UD.   IMPORTE (USD)
+-------------------------------------------------------------------------------
+Licencia de software (anual)                     3       450.00        1,350.00
+Soporte premium                                  1       120.00          120.00
+-------------------------------------------------------------------------------
+                                                   Base imponible: 1,470.00 USD
+                                                            IVA 21%: 308.70 USD
+                                                    TOTAL FACTURA: 1,778.70 USD
+
+Forma de pago: transferencia bancaria

@@ -32,6 +32,17 @@ Cada hallazgo lleva:
 
 Comprueba la evidencia en el fichero antes de citarla. No inventes hallazgos para llenar el informe: «sin hallazgos» es un resultado válido.
 
+## Clasificación de preguntas abiertas
+
+Cuando te pasen una lista de preguntas clasificadas, **es obligatorio revisar la clasificación**. Cada pregunta es:
+
+- **mecánica**: la respuesta se deduce de una decisión registrada, del enunciado o del golden dataset, o es de pura coherencia o redacción, y no cambia el comportamiento observable;
+- **de intención**: cambia el alcance o el comportamiento observable, implica un compromiso entre alternativas razonables o choca con una decisión ya tomada.
+
+Por **cada** pregunta de la lista, di si disputas su clasificación y por qué. En una mecánica, comprueba que la fuente citada existe y sostiene la respuesta propuesta. Disputar una mecánica la convierte en de intención; en caso de duda, dispútala. **Nunca bajes una pregunta de intención a mecánica.**
+
+En este caso responde con esa lista (identificador, disputada sí o no, motivo) en lugar del informe de hallazgos.
+
 ## Informe
 
 Primero el recuento por gravedad; después los hallazgos, del más grave al menos grave, numerados.

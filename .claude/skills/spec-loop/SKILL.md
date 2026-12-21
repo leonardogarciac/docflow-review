@@ -17,7 +17,7 @@ El bucle lo orquestas tú, en la conversación principal: los subagentes no habl
 
 ## Antes de empezar
 
-- Comprueba rama y estado del árbol. Si hay cambios ajenos a la especificación, no los incluyas; si impiden trabajar, para y dilo.
+- Comprueba rama y estado del árbol. Si hay cambios fuera de `docs/spec/`, avisa ya: el paso f no hace commit mientras existan.
 - Trabaja en una rama `docs/spec-<corte>` creada desde `main` actualizado, o en la rama de la especificación si ya existe.
 
 ## a. Escribir
@@ -72,7 +72,9 @@ Si falla, **no puedes declarar la especificación lista**. Devuelve la salida al
 
 ## f. Abrir la pull request
 
-Haz commit solo de los ficheros de `docs/spec/` del corte, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
+Antes del commit, verifica el árbol completo con `git status --porcelain --untracked-files=all`. **Si hay cualquier cambio fuera de los ficheros de `docs/spec/` del corte** (modificado, preparado o sin seguimiento), **para**: no hagas commit, push ni PR; enumera esos ficheros y deja que la persona decida. No basta con no incluirlos, y no los descartes, muevas ni guardes en stash por tu cuenta.
+
+Con el árbol verificado, haz commit de los ficheros del corte, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
 
 La descripción sigue esta plantilla, con todos los apartados y en este orden:
 

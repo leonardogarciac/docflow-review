@@ -50,12 +50,20 @@ while IFS= read -r linea || [[ -n $linea ]]; do
     done
 done <"$spec"
 
-# 2. Requisitos sin fila en la trazabilidad.
-requisitos=$({ grep -oE '^- \*\*RF-[0-9]+\*\*' "$spec" || true; } |
-    { grep -oE 'RF-[0-9]+' || true; } | sort -u -V)
+# 2. Requisitos duplicados o sin fila en la trazabilidad.
+# Las definiciones y las filas se conservan con repeticiones para detectarlas.
+definiciones=$({ grep -oE '^- \*\*RF-[0-9]+\*\*' "$spec" || true; } |
+    { grep -oE 'RF-[0-9]+' || true; })
 filas=$(awk '/^## / { dentro = /Trazabilidad/; next } dentro' "$spec" |
     { grep -oE '^\| *RF-[0-9]+ *\|' || true; } |
     { grep -oE 'RF-[0-9]+' || true; })
+for id in $(sort <<<"$definiciones" | uniq -d); do
+    falla duplicado "$id está definido más de una vez como requisito."
+done
+for id in $(sort <<<"$filas" | uniq -d); do
+    falla duplicado "$id tiene más de una fila en la trazabilidad."
+done
+requisitos=$(sort -u -V <<<"$definiciones")
 if [[ -z $requisitos ]]; then
     falla trazabilidad "No se ha encontrado ningún requisito («- **RF-nn**»)."
 fi

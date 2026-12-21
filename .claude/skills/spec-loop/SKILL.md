@@ -2,6 +2,7 @@
 name: spec-loop
 description: Orquesta el bucle de especificación de un corte (escribir, revisar, corregir, preguntar, comprobar readiness y abrir la PR sin fusionarla). Usar cuando se pida especificar un corte nuevo o actualizar una especificación de docs/spec/ a partir de un enunciado y unas decisiones ya tomadas.
 argument-hint: "<enunciado del corte> <decisiones ya tomadas>"
+disable-model-invocation: true
 ---
 
 # Bucle de especificación
@@ -50,6 +51,8 @@ Cuando no queden bloqueantes ni preocupaciones que se puedan corregir sin decidi
 
 - **Mecánica**: la respuesta se deduce de una decisión registrada, del enunciado o del golden dataset, o es de pura coherencia o redacción, y no cambia el comportamiento observable que pide la persona. Debes poder citar la fuente.
 - **De intención**: cambia el alcance o el comportamiento observable, implica un compromiso entre alternativas razonables, o choca con una decisión ya tomada. **En caso de duda, es de intención.**
+
+El `spec-reviewer` revisa también la clasificación. Tras clasificar, y antes de resolver o preguntar nada, lanza uno nuevo sobre la lista de preguntas clasificadas: pásale la ruta, el enunciado, las decisiones y, por cada pregunta, su identificador, la clasificación, la respuesta propuesta y la fuente citada si es mecánica. Pídele que, en lugar de su informe de hallazgos, diga por cada pregunta si disputa la clasificación y por qué. **Toda pregunta cuya clasificación dispute sube al lote de la persona como de intención**, sin que puedas rebatirlo. Esta revisión no baja ninguna pregunta de intención a mecánica.
 
 Las mecánicas las resuelve el bucle: pide al `spec-writer` que registre cada resolución como decisión, indicando «resuelta por el bucle» y la fuente.
 

@@ -37,8 +37,8 @@ a = p.parse_args()
 
 # Si solo se fija la parada y queda por debajo del aviso por defecto,
 # el aviso pasa a ser la mitad, la misma proporción que por defecto.
-parada = 3_000_000 if a.parada is None else a.parada
-aviso = min(1_500_000, parada // 2) if a.aviso is None else a.aviso
+parada = 1_500_000 if a.parada is None else a.parada
+aviso = min(750_000, parada // 2) if a.aviso is None else a.aviso
 if aviso <= 0 or parada <= 0 or aviso > parada:
     error("el presupuesto exige 0 < aviso <= parada")
 desde = instante(a.desde) if a.desde else None

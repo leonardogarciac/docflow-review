@@ -34,7 +34,7 @@ El bucle lo orquestas tú, en la conversación principal: los subagentes no habl
 
 ## Presupuesto de tokens
 
-Cada ejecución tiene un presupuesto en **tokens de salida + escritura de caché de los subagentes**: aviso al superar **1.500.000** y parada obligatoria al superar **3.000.000**. El enunciado puede fijar otros; si no los fija, valen estos.
+Cada ejecución tiene un presupuesto en **tokens de salida + escritura de caché de los subagentes**: aviso al superar **750.000** y parada obligatoria al superar **1.500.000**. El enunciado puede fijar otros; si no los fija, valen estos.
 
 Al empezar, anota el instante con `date -u +%Y-%m-%dT%H:%M:%SZ`. **Tras cada ronda**, tras la revisión de la clasificación y antes de abrir la PR, mide; no estimes a ojo:
 

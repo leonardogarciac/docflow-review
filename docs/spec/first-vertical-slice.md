@@ -83,6 +83,9 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 | D57 | En los listados, un `status` inexistente, un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico devuelven `400` con código estable, sin lista. Un `limit` mayor de 100 se recorta a 100. | RF-45, RF-76 |
 | D58 | El mensaje de toda respuesta de error está en español, y el test lo comprueba. | RF-68 |
 | D59 | `alreadyExisted` va siempre presente en la respuesta de la subida: `false` en la primera y `true` en la repetición idempotente. | RF-01, RF-06 |
+| D60 | Si a una línea presente le falta cantidad, precio unitario o importe, se registra `MISSING_FIELD` con el campo afectado, indicando la línea (p. ej. `lines[0].quantity`). El descuento a `null` en una factura o rectificativa significa «no se sabe» y también es `MISSING_FIELD`, salvo que el documento lleve `ILLEGIBLE` o `NOT_AN_INVOICE`, que suprimen los problemas de ausencia. Sin descuento se representa como `"0.00"`, nunca como `null` (PA-31). | RF-10, RF-18, RF-78 |
+| D61 | `TOTAL_MISMATCH` se comprueba contra el subtotal impreso más el IVA impreso. La suma calculada de líneas menos descuento solo alimenta `SUBTOTAL_MISMATCH` (PA-32). | RF-27, RF-28, RF-30 |
+| D62 | Pedir la cola de revisión con un `status` que existe pero no es de la cola devuelve `400` con código estable, igual que un `status` inexistente; no se devuelve una lista vacía (PA-33). | RF-45 |
 
 ## 3. Requisitos
 
@@ -100,7 +103,7 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 
 - **RF-08** *(Evento)* Cuando un documento se ha registrado en RECIBIDO, el sistema deberá iniciar su extracción y registrar el paso a EXTRAYENDO. La extracción es síncrona: se completa antes de responder a la subida.
 - **RF-09** *(Ubicuo)* El sistema deberá registrar RECIBIDO y EXTRAYENDO en el modelo y en la auditoría, sin ofrecerlos como estados observables en curso, y no deberá incluir en la cola de revisión un documento en ninguno de los dos.
-- **RF-10** *(Evento)* Cuando la extracción de un documento se completa, el sistema deberá registrar los campos extraídos (tipo de documento, emisor, cliente, número de factura, fecha de emisión, divisa, líneas, descuento, base imponible, tipo de IVA, IVA y total), con los campos ausentes a null y sin inventar ningún valor.
+- **RF-10** *(Evento)* Cuando la extracción de un documento se completa, el sistema deberá registrar los campos extraídos (tipo de documento, emisor, cliente, número de factura, fecha de emisión, divisa, líneas, descuento, base imponible, tipo de IVA, IVA y total), con los campos ausentes a null y sin inventar ningún valor. En una factura o rectificativa sin descuento, el descuento es "0.00", nunca null; null significa que no se sabe.
 - **RF-11** *(Ubicuo)* El sistema deberá representar los importes, las cantidades y los precios unitarios como cadenas decimales con punto, y el tipo de IVA como porcentaje ("21", no 0,21).
 - **RF-12** *(Ubicuo)* El extractor simulado deberá devolver siempre el mismo resultado ante el mismo contenido de fichero (y el mismo número de intento). El escenario se reconoce por el contenido del fichero en un registro de escenarios. El registro es andamiaje del piloto y desaparece con el extractor real.
 - **RF-13** *(Ubicuo)* El extractor simulado deberá poder producir, mediante el registro de escenarios y de forma reproducible, un resultado que lleve un documento a cada uno de los estados LISTO_PARA_REVISAR, NECESITA_REVISION y ERROR_EXTRACCION, y cada uno de los códigos de problema salvo los de duplicado. `DUPLICATE_OF` y `POSSIBLE_DUPLICATE_OF` no los produce el extractor, sino la comparación contra los documentos existentes (RF-37, RF-38): el registro aporta la extracción, y el estado previo del sistema, el contexto. El registro deberá incluir los 20 casos del golden dataset en versión PDF o imagen, un escenario de extracción parcial, uno de fallo total y otro que falla en el primer intento y responde en el reintento.
@@ -111,7 +114,7 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-17** *(Evento)* Cuando se completa un reintento de extracción, el sistema deberá ejecutar las validaciones sobre el nuevo resultado y volver a comprobar los duplicados.
 - **RF-70** *(No deseado)* Si un documento acumula tres intentos de extracción completados con fallo, contando el inicial, entonces su error es definitivo: el sistema deberá responder a un nuevo reintento con un error de conflicto sin cambiar el documento, auditar el intento y admitir solo su rechazo. Un intento interrumpido por un reinicio no cuenta.
 - **RF-71** *(Evento)* Cuando el sistema arranca y hay documentos en RECIBIDO o EXTRAYENDO, deberá registrar su paso a ERROR_EXTRACCION, reintentable.
-- **RF-18** *(No deseado)* Si a una factura o rectificativa le falta un campo obligatorio (nombre del emisor, NIF del emisor, número de factura, fecha de emisión, divisa, al menos una línea, subtotal, tipo de IVA, importe de IVA o total) sin que haya fallo total, entonces el sistema deberá registrarlo como problema y enviar el documento a NECESITA_REVISION, sin pasar por ERROR_EXTRACCION. Cada ausencia es MISSING_FIELD con el campo afectado, salvo las que tienen código propio (RF-20 a RF-23, RF-32 y RF-33). El cliente no es obligatorio.
+- **RF-18** *(No deseado)* Si a una factura o rectificativa le falta un campo obligatorio (nombre del emisor, NIF del emisor, número de factura, fecha de emisión, divisa, al menos una línea, subtotal, tipo de IVA, importe de IVA o total) sin que haya fallo total, entonces el sistema deberá registrarlo como problema y enviar el documento a NECESITA_REVISION, sin pasar por ERROR_EXTRACCION. Cada ausencia es MISSING_FIELD con el campo afectado, salvo las que tienen código propio (RF-20 a RF-23, RF-32 y RF-33). El cliente no es obligatorio. También es MISSING_FIELD la falta de cantidad, precio unitario o importe en una línea presente, con el campo indicando la línea (p. ej. `lines[0].quantity`), y el descuento a null (campo `discountAmount`), salvo, para el descuento, que el documento lleve ILLEGIBLE o NOT_AN_INVOICE, que suprimen los problemas de ausencia.
 ### 3.3 Validaciones
 
 - **RF-19** *(Evento)* Cuando la extracción de un documento se completa, el sistema deberá ejecutar todas las validaciones que tengan sus operandos (RF-78) y registrar todos los problemas detectados, no solo el primero.
@@ -122,13 +125,13 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-24** *(Ubicuo)* El sistema no deberá asumir el locale ni el formato de una fecha: solo deberá convertir a una fecha ISO una fecha que el propio documento haga inequívoca.
 - **RF-25** *(No deseado)* Si la fecha de emisión es posterior a la fecha actual del sistema en el momento de la extracción, obtenida en una zona horaria configurable (`Europe/Madrid` por defecto), entonces el sistema deberá registrar el problema FUTURE_DATE. La fecha de referencia fija es solo del golden dataset.
 - **RF-26** *(No deseado)* Si el IVA indicado no es igual al subtotal impreso en el documento multiplicado por el tipo y dividida entre 100, redondeado al céntimo con los medios céntimos hacia arriba, entonces el sistema deberá registrar el problema TAX_MISMATCH. No se usa la suma calculada de líneas menos descuento: un documento con SUBTOTAL_MISMATCH cuyo IVA cuadra con el subtotal impreso no acumula TAX_MISMATCH.
-- **RF-27** *(No deseado)* Si el total indicado no es igual a la base imponible más el IVA indicado, entonces el sistema deberá registrar el problema TOTAL_MISMATCH. **⏳ Pendiente de PA-32**
-- **RF-28** *(Ubicuo)* El sistema no deberá registrar TOTAL_MISMATCH cuando el total indicado es la base imponible más el IVA indicado, aunque el IVA indicado sea incorrecto. **⏳ Pendiente de PA-32**
+- **RF-27** *(No deseado)* Si el total indicado no es igual al subtotal impreso más el IVA impreso, entonces el sistema deberá registrar el problema TOTAL_MISMATCH.
+- **RF-28** *(Ubicuo)* El sistema no deberá registrar TOTAL_MISMATCH cuando el total indicado es el subtotal impreso más el IVA impreso, aunque el IVA indicado sea incorrecto.
 - **RF-29** *(Ubicuo)* El sistema deberá aplicar las mismas reglas de cuadre a los importes negativos de una factura rectificativa, con el tipo de IVA positivo.
-- **RF-30** *(Ubicuo)* El sistema deberá restar el descuento antes de impuestos: la suma de los importes de línea menos el descuento se compara con el subtotal impreso (RF-31), y el IVA se juzga sobre el subtotal impreso (RF-26), no sobre esa suma.
+- **RF-30** *(Ubicuo)* El sistema deberá restar el descuento antes de impuestos: la suma de los importes de línea menos el descuento se compara con el subtotal impreso (RF-31), y el IVA se juzga sobre el subtotal impreso (RF-26), no sobre esa suma. La suma calculada solo alimenta SUBTOTAL_MISMATCH: el total también se juzga sobre el subtotal impreso (RF-27).
 - **RF-31** *(No deseado)* Si la suma de los importes de línea menos el descuento no da el subtotal impreso, entonces el sistema deberá registrar el problema SUBTOTAL_MISMATCH.
 - **RF-77** *(No deseado)* Si el importe de una línea no es cantidad por precio unitario redondeado al céntimo (HALF_UP), entonces el sistema deberá registrar el problema LINE_AMOUNT_MISMATCH con el campo afectado.
-- **RF-78** *(Estado)* Mientras falte alguno de los operandos de una validación aritmética (cuadre de línea, subtotal, IVA o total), el sistema no deberá ejecutarla ni registrar su código; deberá registrar el problema de ausencia que corresponda, sin acumular códigos de cuadre en cascada. **⏳ Pendiente de PA-31**
+- **RF-78** *(Estado)* Mientras falte alguno de los operandos de una validación aritmética (cuadre de línea, subtotal, IVA o total), el sistema no deberá ejecutarla ni registrar su código; deberá registrar el problema de ausencia que corresponda, sin acumular códigos de cuadre en cascada.
 - **RF-32** *(No deseado)* Si campos clave del documento no pueden leerse, entonces el sistema deberá registrar el problema ILLEGIBLE, dejar a null los campos ilegibles y no registrar además problemas de campo ausente por ellos.
 - **RF-33** *(No deseado)* Si el tipo de documento extraído es ticket o desconocido, entonces el sistema deberá registrar el problema NOT_AN_INVOICE y no registrar además problemas por los datos propios de una factura que el documento no tiene. Una rectificativa no lo dispara.
 - **RF-34** *(No deseado)* Si la divisa del documento no es EUR, entonces el sistema deberá registrar el problema UNSUPPORTED_CURRENCY.
@@ -148,7 +151,7 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 
 - **RF-43** *(Ubicuo)* La cola de revisión deberá contener exactamente los documentos en LISTO_PARA_REVISAR y NECESITA_REVISION.
 - **RF-44** *(Ubicuo)* Cada entrada de la cola deberá mostrar el identificador, el estado, el nombre del fichero original, el emisor, el número de factura, el total, los problemas detectados y el instante de recepción.
-- **RF-45** *(Ubicuo)* La cola deberá ordenarse por llegada, el más antiguo primero, paginarse por límite y desplazamiento, con un límite por defecto de 50 y un máximo de 100 documentos por petición, y permitir filtrar por estado. Un `status` inexistente, un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico deberán producir un error `400` con código estable, sin devolver lista; un `limit` mayor de 100 se recorta a 100. **⏳ Pendiente de PA-33**
+- **RF-45** *(Ubicuo)* La cola deberá ordenarse por llegada, el más antiguo primero, paginarse por límite y desplazamiento, con un límite por defecto de 50 y un máximo de 100 documentos por petición, y permitir filtrar por estado. Un `status` inexistente o existente pero ajeno a la cola (p. ej. APROBADO), un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico deberán producir un error `400` con código estable, sin devolver lista; un `limit` mayor de 100 se recorta a 100.
 - **RF-76** *(Ubicuo)* El listado de documentos por estado deberá ordenarse por llegada, el más antiguo primero, paginarse por límite y desplazamiento, con un límite por defecto de 50 y un máximo de 100 documentos por petición. Un `status` inexistente, un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico deberán producir un error `400` con código estable, sin devolver lista; un `limit` mayor de 100 se recorta a 100.
 - **RF-46** *(Evento)* Cuando un documento sale de LISTO_PARA_REVISAR o NECESITA_REVISION por una decisión, el sistema deberá dejar de mostrarlo en la cola.
 - **RF-47** *(Evento)* Cuando se consulta el detalle de un documento, el sistema deberá mostrar su estado, los campos extraídos, los problemas detectados con sus enlaces y su auditoría en orden cronológico.
@@ -247,7 +250,7 @@ Propuesta de contrato; Los importes, cantidades y tipos son cadenas decimales co
 | O-1 | `POST /documents` — subir un documento | Petición `multipart/form-data` con la parte `file` (PDF o imagen, máximo 10 MB). | Primera subida: `201 Created` con el documento ya extraído y validado, o en ERROR_EXTRACCION, y `alreadyExisted: false`. Repetición idempotente del mismo contenido: `200 OK` con el documento existente en su estado actual y `alreadyExisted: true`. `alreadyExisted` va siempre presente en la respuesta de la subida. El cliente no puede asumir que el estado de la respuesta sea el final para siempre. | RF-01 a RF-07, RF-72 |
 | O-2 | `GET /documents/{id}` — detalle | Identificador del documento. | `200` con el documento completo (sección 5.2), incluida su auditoría en orden cronológico. | RF-47, RF-48, RF-09 |
 | O-3 | `GET /documents?status=` — listar documentos por estado | `status` opcional; `limit` (por defecto 50, máximo 100) y `offset`. | `200` con la lista de documentos en resumen, el más antiguo primero; con `status=ERROR_EXTRACCION` muestra los fallidos. Un `limit` mayor de 100 se recorta a 100; parámetros inválidos: `400` `INVALID_REQUEST`, sin lista. | RF-15, RF-09, RF-76 |
-| O-4 | `GET /review-queue` — cola de revisión | `limit` (por defecto 50, máximo 100), `offset` y `status` (LISTO_PARA_REVISAR o NECESITA_REVISION). | `200` con los documentos en LISTO_PARA_REVISAR y NECESITA_REVISION, en resumen, el más antiguo primero. Un `limit` mayor de 100 se recorta a 100; parámetros inválidos: `400` `INVALID_REQUEST`, sin lista. **⏳ Pendiente de PA-33** | RF-43 a RF-46 |
+| O-4 | `GET /review-queue` — cola de revisión | `limit` (por defecto 50, máximo 100), `offset` y `status` (LISTO_PARA_REVISAR o NECESITA_REVISION). | `200` con los documentos en LISTO_PARA_REVISAR y NECESITA_REVISION, en resumen, el más antiguo primero. Un `limit` mayor de 100 se recorta a 100; parámetros inválidos: `400` `INVALID_REQUEST`, sin lista. Un `status` ajeno a la cola también es inválido. | RF-43 a RF-46 |
 | O-5 | `POST /documents/{id}/approval` — aprobar | `{"reason": "…"}`; obligatorio si el documento está en NECESITA_REVISION; opcional en LISTO_PARA_REVISAR; texto de 1 a 500 caracteres tras recortar. | `200` con el documento en APROBADO. | RF-49 a RF-51 |
 | O-6 | `POST /documents/{id}/rejection` — rechazar | `{"reason": "…"}` obligatorio, de 1 a 500 caracteres tras recortar. | `200` con el documento en RECHAZADO. | RF-52 a RF-54; admite documentos en ERROR_EXTRACCION |
 | O-7 | `POST /documents/{id}/extraction-retries` — reintentar la extracción | Identificador del documento (sin cuerpo). | `200` con el documento tras el reintento (extracción síncrona). | RF-16, RF-17 |
@@ -291,7 +294,7 @@ Toda respuesta de error tiene la forma `{"code": "…", "message": "…en españ
 | `EXTRACTION_NOT_FAILED` | 409 | Reintento sobre un documento que no está en ERROR_EXTRACCION. | RF-16 |
 | `EXTRACTION_ATTEMPTS_EXHAUSTED` | 409 | Reintento con tres intentos completados con fallo. | RF-70 |
 | `DECISION_CONFLICT` | 409 | Decisión simultánea sobre el mismo documento. | RF-58 |
-| `INVALID_REQUEST` | 400 | Petición mal formada (cuerpo no interpretable o campos de tipo incorrecto). En una decisión, solo si el estado la admite; si no, `409`. En los listados, `status` inexistente, `limit` negativo, cero o no numérico, u `offset` negativo o no numérico. | RF-68, RF-45, RF-76 |
+| `INVALID_REQUEST` | 400 | Petición mal formada (cuerpo no interpretable o campos de tipo incorrecto). En una decisión, solo si el estado la admite; si no, `409`. En los listados, `status` inexistente (o, en la cola, ajeno a ella), `limit` negativo, cero o no numérico, u `offset` negativo o no numérico. | RF-68, RF-45, RF-76 |
 
 ### 5.4 Códigos de problema
 
@@ -299,7 +302,7 @@ Lista cerrada: los códigos exactos del golden dataset, sin cambios, más `MISSI
 
 | Código | Significado | Requisitos | Caso del golden dataset |
 |---|---|---|---|
-| `TOTAL_MISMATCH` | El total indicado no es base + IVA indicado. | RF-27, RF-28, RF-78 | `total-mismatch` |
+| `TOTAL_MISMATCH` | El total indicado no es subtotal impreso + IVA impreso. | RF-27, RF-28, RF-78 | `total-mismatch` |
 | `TAX_MISMATCH` | El IVA indicado no es el porcentaje del subtotal impreso (HALF_UP al céntimo). | RF-26, RF-28 | `tax-mismatch` |
 | `MISSING_ISSUER_TAX_ID` | El emisor no tiene NIF. | RF-20 | `missing-tax-id` |
 | `MISSING_INVOICE_NUMBER` | No hay número de factura. | RF-21 | `missing-invoice-number` |
@@ -311,7 +314,7 @@ Lista cerrada: los códigos exactos del golden dataset, sin cambios, más `MISSI
 | `ILLEGIBLE` | Campos clave ilegibles; van a null. | RF-32 | `illegible` |
 | `NOT_AN_INVOICE` | El tipo extraído es ticket o desconocido. | RF-33 | `receipt` |
 | `UNSUPPORTED_CURRENCY` | Divisa distinta de EUR. | RF-34 | `foreign-currency` |
-| `MISSING_FIELD` | Falta un campo obligatorio sin código específico; indica el campo afectado. | RF-18 | — |
+| `MISSING_FIELD` | Falta un campo obligatorio sin código específico; indica el campo afectado, también el de una línea (`lines[0].quantity`) y `discountAmount`. | RF-18, RF-78 | — |
 | `SUBTOTAL_MISMATCH` | La suma de líneas menos el descuento no da el subtotal impreso. | RF-31 | — |
 | `LINE_AMOUNT_MISMATCH` | El importe de una línea no es cantidad por precio unitario redondeado al céntimo; indica el campo afectado. | RF-77 | — |
 
@@ -334,7 +337,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-07 | API | Subir clean-21 y después otro fichero de contenido distinto con la misma factura crea dos documentos y el segundo queda marcado como duplicado. | definido |
 | RF-08 | INT | Tras subir un fichero, el historial contiene la secuencia RECIBIDO → EXTRAYENDO antes de cualquier estado posterior. | definido |
 | RF-09 | API | Tras subir un fichero, RECIBIDO y EXTRAYENDO constan en el historial, la respuesta no los da como estado actual y la cola no contiene documentos en ellos. | definido |
-| RF-10 | API | El detalle de un documento extraído coincide campo a campo con el expected.json del caso del golden dataset, con null donde el documento no lo dice. | definido |
+| RF-10 | API | El detalle de un documento extraído coincide campo a campo con el expected.json del caso del golden dataset, con null donde el documento no lo dice. Una factura sin descuento devuelve "0.00". | definido |
 | RF-11 | API | El detalle de clean-21 devuelve "193.36", "4" y "21" como cadenas, y ningún importe como número. | definido |
 | RF-12 | U | Extraer diez veces el mismo contenido produce resultados idénticos. | definido |
 | RF-13 | U | Para los escenarios del registro (20 casos del golden dataset, extracción parcial, fallo total y fallo con reintento), el extractor devuelve el resultado previsto. Ningún resultado del extractor trae códigos de duplicado; en los casos de duplicado se comprueba solo la extracción. | definido |
@@ -342,7 +345,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-15 | API | Un documento en ERROR_EXTRACCION se recupera por identificador y aparece en el listado filtrado por ese estado. | definido |
 | RF-16 | INT | Con el escenario que falla una vez, reintentar registra la transición a EXTRAYENDO y el resultado con éxito; reintentar desde otro estado da conflicto y queda auditado. | definido |
 | RF-17 | INT | Un reintento que acierta lleva el documento a LISTO_PARA_REVISAR o NECESITA_REVISION y vuelve a comprobar duplicados. | definido |
-| RF-18 | INT | Una factura sin un campo obligatorio va a NECESITA_REVISION con MISSING_FIELD y el campo (o su código propio); sin cliente no genera problema. | definido |
+| RF-18 | INT | Una factura sin un campo obligatorio va a NECESITA_REVISION con MISSING_FIELD y el campo (o su código propio); sin cliente no genera problema. Una línea sin cantidad, precio o importe da MISSING_FIELD con `lines[n].<campo>`; un descuento a null en factura o rectificativa da MISSING_FIELD `discountAmount`, y no lo da si hay ILLEGIBLE o NOT_AN_INVOICE. | definido |
 | RF-19 | U | Un documento con IVA mal y sin número de factura devuelve ambos problemas. | definido |
 | RF-20 | U | El caso missing-tax-id produce exactamente MISSING_ISSUER_TAX_ID. | definido |
 | RF-21 | U | El caso missing-invoice-number produce exactamente MISSING_INVOICE_NUMBER. | definido |
@@ -351,8 +354,8 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-24 | U | 03/04/2026 sin contexto es ambigua; 16/03/2026 y «16 de marzo de 2026» se convierten a 2026-03-16. | definido |
 | RF-25 | U | El caso future-date, con el reloj fijado en la fecha de referencia 2026-12-20, produce FUTURE_DATE. Fuera del golden dataset, el día actual se calcula en la zona configurada (`Europe/Madrid` por defecto). | definido |
 | RF-26 | U | El caso tax-mismatch produce exactamente TAX_MISMATCH; el caso rounding (31,605 → 31,61) no produce problema. Con subtotal impreso distinto de la suma de líneas menos descuento: si el IVA cuadra con el subtotal impreso, solo hay SUBTOTAL_MISMATCH; si cuadra con la suma calculada pero no con el impreso, hay además TAX_MISMATCH. | definido |
-| RF-27 | U | El caso total-mismatch produce exactamente TOTAL_MISMATCH. Pendiente: el caso con subtotal impreso distinto de la suma calculada (PA-32). | pendiente (PA-32) |
-| RF-28 | U | En tax-mismatch no aparece TOTAL_MISMATCH; en total-mismatch no aparece TAX_MISMATCH. | pendiente (PA-32) |
+| RF-27 | U | El caso total-mismatch produce exactamente TOTAL_MISMATCH. Con subtotal impreso distinto de la suma de líneas menos descuento y total igual a subtotal impreso más IVA impreso, no aparece TOTAL_MISMATCH; con un total que solo cuadra con la suma calculada, sí. | definido |
+| RF-28 | U | En tax-mismatch no aparece TOTAL_MISMATCH; en total-mismatch no aparece TAX_MISMATCH. | definido |
 | RF-29 | U | El caso credit-note no produce ningún problema. | definido |
 | RF-30 | U | El caso clean-discount (500,00 − 50,00 = 450,00; IVA 94,50) no produce ningún problema. | definido |
 | RF-31 | U | Un documento cuyo subtotal impreso no es la suma de líneas menos descuento produce SUBTOTAL_MISMATCH y, si su IVA cuadra con el subtotal impreso, no produce TAX_MISMATCH. | definido |
@@ -369,7 +372,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-42 | API | Un duplicado exacto se aprueba con motivo y pasa a APROBADO. | definido |
 | RF-43 | API | Con documentos en cada estado, la cola devuelve solo los de esos dos estados. | definido |
 | RF-44 | API | La entrada de un documento con problemas contiene todos esos datos con los valores esperados. | definido |
-| RF-45 | API | Con más de 100 documentos, la cola los devuelve del más antiguo al más reciente, respeta límite y desplazamiento, da 50 sin límite, nunca más de 100 y filtra por estado. Un `status` inexistente, `limit` negativo, cero o no numérico y `offset` negativo o no numérico dan `400` `INVALID_REQUEST` sin lista; `limit=101` se recorta a 100. Pendiente: un `status` existente ajeno a la cola (PA-33). | pendiente (PA-33) |
+| RF-45 | API | Con más de 100 documentos, la cola los devuelve del más antiguo al más reciente, respeta límite y desplazamiento, da 50 sin límite, nunca más de 100 y filtra por estado. Un `status` inexistente, `limit` negativo, cero o no numérico y `offset` negativo o no numérico dan `400` `INVALID_REQUEST` sin lista; `limit=101` se recorta a 100. Un `status` existente ajeno a la cola, como APROBADO, da el mismo `400`, no una lista vacía. | definido |
 | RF-46 | API | Tras aprobar o rechazar un documento, ya no aparece en la cola. | definido |
 | RF-47 | API | El detalle de un documento aprobado contiene estado, campos, problemas, motivo y la auditoría completa en orden cronológico. | definido |
 | RF-48 | API | Consultar un identificador inexistente devuelve el error de documento no encontrado. | definido |
@@ -402,11 +405,11 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-75 | U | Un fichero legible no registrado devuelve la extracción limpia genérica; uno ilegible termina en error de extracción. | definido |
 | RF-76 | API | El listado por estado va del más antiguo al más reciente, respeta límite y desplazamiento, devuelve 50 sin límite y nunca más de 100. Un `status` inexistente, `limit` negativo, cero o no numérico y `offset` negativo o no numérico dan `400` `INVALID_REQUEST` sin lista; `limit=101` se recorta a 100. | definido |
 | RF-77 | U | Una línea cuyo importe no es cantidad por precio unitario redondeado produce LINE_AMOUNT_MISMATCH con el campo; el caso rounding no. | definido |
-| RF-78 | U | Sin subtotal, tipo o importe de IVA o total, no se registra ningún código de cuadre que use el dato ausente, solo el problema de ausencia. Pendiente: líneas sin cantidad, precio o importe y descuento a null (PA-31). | pendiente (PA-31) |
+| RF-78 | U | Sin subtotal, tipo o importe de IVA o total, sin cantidad, precio o importe de una línea, o con el descuento a null, no se ejecuta la validación que usa el dato ausente ni se registra su código; queda solo el problema de ausencia (o ILLEGIBLE o NOT_AN_INVOICE cuando lo suprimen). | definido |
 
 ## 8. Preguntas
 
-Las preguntas PA-01 a PA-30 están **resueltas**; PA-31 a PA-33 siguen abiertas. Cada decisión consta en la tabla de la sección 2; las opciones que se valoraron quedan en el historial de git.
+Las preguntas PA-01 a PA-33 están **resueltas** y no queda ninguna abierta. Cada decisión consta en la tabla de la sección 2; las opciones que se valoraron quedan en el historial de git.
 
 | Pregunta | Tema | Consta en |
 |---|---|---|
@@ -440,14 +443,13 @@ Las preguntas PA-01 a PA-30 están **resueltas**; PA-31 a PA-33 siguen abiertas.
 | PA-28 | Reinicio durante un intento de extracción | D42 |
 | PA-29 | Rechazo sin motivo sobre un documento que no admite la decisión | D48 |
 | PA-30 | Motivo demasiado largo en el registro de un intento | D51 |
+| PA-31 | Datos ausentes en una línea y descuento a null | D60 |
+| PA-32 | Base que usa TOTAL_MISMATCH | D61 |
+| PA-33 | Cola de revisión con un `status` ajeno a ella | D62 |
 
 ### Preguntas abiertas
 
-| Pregunta | Duda | Requisitos afectados |
-|---|---|---|
-| PA-31 | D52 manda registrar el problema de ausencia que corresponda, pero la cantidad, el precio unitario y el importe de una línea y el descuento no están entre los campos obligatorios (D21). Si falta uno, la validación no se ejecuta y ningún código lo señala: el documento podría quedar en LISTO_PARA_REVISAR. ¿Se registra algún problema (cuál), o ninguno? ¿Un descuento a null es un operando ausente o equivale a que no hay descuento? | RF-78 |
-| PA-32 | D53 fija el subtotal impreso como base del IVA, pero no dice qué «base imponible» usa `TOTAL_MISMATCH`. El `README.md` del golden dataset define `total = subtotal + taxAmount`. ¿Se usa también el subtotal impreso? | RF-27, RF-28 |
-| PA-33 | D57 cubre un `status` inexistente, pero no uno existente ajeno a la cola (por ejemplo, `APROBADO` en `GET /review-queue`). ¿Error `400` o lista vacía? | RF-45 |
+Ninguna.
 
 ## 9. Decisiones de diseño posteriores
 

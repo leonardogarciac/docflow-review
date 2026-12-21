@@ -31,16 +31,18 @@ La gravedad y la revisión de la clasificación de preguntas son las mismas en l
 
 ## Hallazgos
 
-Cada hallazgo lleva:
+El informe contiene **solo hallazgos**, compactos. No reescribas ni resumas el documento, no enumeres lo que has comprobado ni lo que está bien.
 
-- **Ubicación**: sección, identificador y línea.
-- **Evidencia**: cita textual; en una contradicción, las dos citas. En un hueco, el texto más cercano y lo que se buscó sin encontrar.
-- **Disparador**: la entrada o situación concreta que expone el problema.
-- **Consecuencia**: qué comportamiento erróneo, divergente o no comprobable resulta.
+Cada hallazgo, una línea por campo:
+
 - **Gravedad**:
   - **bloqueante**: no se puede implementar o probar, o hay comportamientos incompatibles;
   - **preocupación**: se puede implementar, pero es probable que salga distinto de lo que se quiere;
   - **detalle**: redacción, formato o mejora menor.
+- **Afecta**: decisión o requisito (o sección), con su línea.
+- **Evidencia**: la cita textual mínima, en una línea; en una contradicción, los dos fragmentos.
+- **Disparador → consecuencia**: la situación concreta que lo expone y el comportamiento erróneo, divergente o no comprobable que resulta.
+- **Corrección mínima**: el menor cambio que lo cierra, sin redactar la sección. Si exige que decida la persona, dilo.
 
 **Sin disparador y consecuencia concretos, el hallazgo es detalle como máximo.**
 
@@ -59,4 +61,4 @@ En este caso responde con esa lista (identificador, disputada sí o no, motivo) 
 
 ## Informe
 
-Primero el recuento por gravedad; después los hallazgos, del más grave al menos grave, numerados.
+Una línea con el recuento por gravedad y después los hallazgos, del más grave al menos grave, numerados. Nada más.

@@ -1,32 +1,44 @@
 ---
 name: spec-loop
-description: Orquesta el bucle de especificación de un corte (escribir, revisar, corregir, preguntar, comprobar readiness y abrir la PR sin fusionarla). Usar cuando se pida especificar un corte nuevo o actualizar una especificación de docs/spec/ a partir de un enunciado y unas decisiones ya tomadas.
-argument-hint: "<enunciado del corte> <decisiones ya tomadas>"
+description: Orquesta el bucle de especificación o de diseño técnico de un corte (escribir, revisar, corregir, preguntar, comprobar readiness y abrir la PR sin fusionarla). Usar para crear o actualizar un documento de docs/spec/ o docs/design/ a partir de un enunciado y unas decisiones ya tomadas.
+argument-hint: "<especificación|diseño> <enunciado del corte> <decisiones ya tomadas>"
 disable-model-invocation: true
 ---
 
 # Bucle de especificación
 
-Entrada: el enunciado de un corte y las decisiones ya tomadas.
+Entrada: el modo, el enunciado de un corte y las decisiones ya tomadas.
 
 $ARGUMENTS
 
+## Modo
+
+El primer argumento es el modo, «especificación» o «diseño». **Si falta o es otro, pregúntalo y no sigas**; no lo deduzcas del enunciado.
+
+| | especificación | diseño |
+|---|---|---|
+| Documento | `docs/spec/<corte>.md` | `docs/design/<corte>.md` |
+| Rama | `docs/spec-<corte>` | `docs/design-<corte>` |
+| Base | enunciado y decisiones | además, la especificación funcional aprobada en `docs/spec/`, que no se reabre |
+
+El resto del bucle es igual en los dos modos. Donde abajo dice «el documento», es el de la tabla. En modo diseño, «requisitos» son las decisiones de diseño al contar rondas, y necesitas la ruta de la especificación funcional: si no la dan y hay más de una posible, pregúntala.
+
 Si falta el enunciado, pídelo y no sigas. Si no hay decisiones tomadas, decláralo así a los subagentes.
 
-El bucle lo orquestas tú, en la conversación principal: los subagentes no hablan con la persona ni se lanzan entre sí, y cada uno arranca sin contexto. Pásales siempre el enunciado íntegro, las decisiones, la ruta de la especificación (`docs/spec/<corte>.md`) y lo que se indica en cada paso. Las decisiones ya tomadas no se reabren.
+El bucle lo orquestas tú, en la conversación principal: los subagentes no hablan con la persona ni se lanzan entre sí, y cada uno arranca sin contexto. Pásales siempre el modo, el enunciado íntegro, las decisiones, la ruta del documento (en modo diseño, también la de la especificación funcional) y lo que se indica en cada paso. Las decisiones ya tomadas no se reabren.
 
 ## Antes de empezar
 
-- Comprueba rama y estado del árbol. Si hay cambios fuera de `docs/spec/`, avisa ya: el paso f no hace commit mientras existan.
-- Trabaja en una rama `docs/spec-<corte>` creada desde `main` actualizado, o en la rama de la especificación si ya existe.
+- Comprueba rama y estado del árbol. Si hay cambios fuera del documento, avisa ya: el paso f no hace commit mientras existan.
+- Trabaja en la rama del modo, creada desde `main` actualizado, o en la que ya exista para ese documento.
 
 ## a. Escribir
 
-Lanza el subagente `spec-writer` para producir o actualizar la especificación en `docs/spec/`.
+Lanza el subagente `spec-writer` para producir o actualizar el documento.
 
 ## b. Revisar
 
-Lanza el subagente `spec-reviewer` sobre el resultado, uno nuevo en cada ronda para que no arrastre sus juicios anteriores. Indícale la ruta, el enunciado y las decisiones.
+Lanza el subagente `spec-reviewer` sobre el resultado, uno nuevo en cada ronda para que no arrastre sus juicios anteriores. Indícale el modo, las rutas, el enunciado y las decisiones.
 
 Anota en cada ronda: líneas del documento (`wc -l`), número de requisitos y de preguntas abiertas, hallazgos por gravedad y zona (sección o requisito) de cada uno.
 
@@ -52,7 +64,7 @@ Cuando no queden bloqueantes ni preocupaciones que se puedan corregir sin decidi
 - **Mecánica**: la respuesta se deduce de una decisión registrada, del enunciado o del golden dataset, o es de pura coherencia o redacción, y no cambia el comportamiento observable que pide la persona. Debes poder citar la fuente.
 - **De intención**: cambia el alcance o el comportamiento observable, implica un compromiso entre alternativas razonables, o choca con una decisión ya tomada. **En caso de duda, es de intención.**
 
-El `spec-reviewer` revisa también la clasificación. Tras clasificar, y antes de resolver o preguntar nada, lanza uno nuevo sobre la lista de preguntas clasificadas: pásale la ruta, el enunciado, las decisiones y, por cada pregunta, su identificador, la clasificación, la respuesta propuesta y la fuente citada si es mecánica. Pídele que, en lugar de su informe de hallazgos, diga por cada pregunta si disputa la clasificación y por qué. **Toda pregunta cuya clasificación dispute sube al lote de la persona como de intención**, sin que puedas rebatirlo. Esta revisión no baja ninguna pregunta de intención a mecánica.
+El `spec-reviewer` revisa también la clasificación. Tras clasificar, y antes de resolver o preguntar nada, lanza uno nuevo sobre la lista de preguntas clasificadas: pásale el modo, las rutas, el enunciado, las decisiones y, por cada pregunta, su identificador, la clasificación, la respuesta propuesta y la fuente citada si es mecánica. Pídele que, en lugar de su informe de hallazgos, diga por cada pregunta si disputa la clasificación y por qué. **Toda pregunta cuya clasificación dispute sube al lote de la persona como de intención**, sin que puedas rebatirlo. Esta revisión no baja ninguna pregunta de intención a mecánica.
 
 Las mecánicas las resuelve el bucle: pide al `spec-writer` que registre cada resolución como decisión, indicando «resuelta por el bucle» y la fuente.
 
@@ -65,18 +77,23 @@ Con las respuestas, pide al `spec-writer` que las registre como decisiones, actu
 Ejecuta:
 
 ```bash
-scripts/spec-readiness.sh docs/spec/<corte>.md
+# modo especificación
+scripts/spec-readiness.sh especificación docs/spec/<corte>.md
+# modo diseño
+scripts/spec-readiness.sh diseño docs/design/<corte>.md docs/spec/<especificación>.md
 ```
 
-Si falla, **no puedes declarar la especificación lista**. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques el script ni retires marcadores o preguntas para que pase.
+Si falla, **no puedes declarar el documento listo**. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques el script ni retires marcadores o preguntas para que pase.
 
 ## f. Abrir la pull request
 
-Antes del commit, verifica el árbol completo con `git status --porcelain --untracked-files=all`. **Si hay cualquier cambio fuera de los ficheros de `docs/spec/` del corte** (modificado, preparado o sin seguimiento), **para**: no hagas commit, push ni PR; enumera esos ficheros y deja que la persona decida. No basta con no incluirlos, y no los descartes, muevas ni guardes en stash por tu cuenta.
+Antes del commit, verifica el árbol completo con `git status --porcelain --untracked-files=all`. **Si hay cualquier cambio fuera del documento del corte** (modificado, preparado o sin seguimiento), **para**: no hagas commit, push ni PR; enumera esos ficheros y deja que la persona decida. No basta con no incluirlos, y no los descartes, muevas ni guardes en stash por tu cuenta.
 
-Con el árbol verificado, haz commit de los ficheros del corte, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
+Con el árbol verificado, haz commit del documento, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
 
-La descripción sigue esta plantilla, con todos los apartados y en este orden:
+La descripción sigue la plantilla del modo, con todos los apartados y en este orden.
+
+Modo especificación:
 
 ```markdown
 ## Corte especificado
@@ -90,6 +107,41 @@ La descripción sigue esta plantilla, con todos los apartados y en este orden:
 
 ## Rondas del bucle
 <número; por ronda: líneas, requisitos, preguntas abiertas y hallazgos>
+
+## Hallazgos por gravedad
+| Gravedad | Encontrados | Corregidos | Sin corregir |
+|---|---|---|---|
+| Bloqueante | | | |
+| Preocupación | | | |
+| Detalle | | | |
+
+<los no corregidos, uno por línea>
+
+## Readiness
+<LISTA o NO LISTA, con la salida del script; preguntas abiertas que queden>
+```
+
+Modo diseño:
+
+```markdown
+## Corte diseñado
+<nombre, una o dos frases, ruta del documento y especificación funcional que cubre>
+
+## Cobertura
+<requisitos de la especificación citados sobre el total>
+
+## Decisiones de diseño
+| Id | Decisión | Alternativas consideradas | Motivo | Requisitos |
+|---|---|---|---|---|
+<todas las nuevas o modificadas en este bucle, indicando si las decidió la persona o las resolvió el bucle, con su fuente>
+
+## Dependencias nuevas
+| Dependencia | Para qué | Frente a no añadirla |
+|---|---|---|
+<una fila por dependencia; si no hay, «Ninguna.»>
+
+## Rondas del bucle
+<número; por ronda: líneas, decisiones, preguntas abiertas y hallazgos>
 
 ## Hallazgos por gravedad
 | Gravedad | Encontrados | Corregidos | Sin corregir |

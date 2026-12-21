@@ -32,6 +32,25 @@ El bucle lo orquestas tú, en la conversación principal: los subagentes no habl
 - Comprueba rama y estado del árbol. Si hay cambios fuera del documento, avisa ya: el paso f no hace commit mientras existan.
 - Trabaja en la rama del modo, creada desde `main` actualizado, o en la que ya exista para ese documento.
 
+## Presupuesto de tokens
+
+Cada ejecución tiene un presupuesto en **tokens de salida + escritura de caché de los subagentes**: aviso al superar **1.500.000** y parada obligatoria al superar **3.000.000**. El enunciado puede fijar otros; si no los fija, valen estos.
+
+Al empezar, anota el instante con `date -u +%Y-%m-%dT%H:%M:%SZ`. **Tras cada ronda**, tras la revisión de la clasificación y antes de abrir la PR, mide; no estimes a ojo:
+
+```bash
+scripts/spec-loop-usage.sh "$CLAUDE_CODE_SESSION_ID" --desde <instante de inicio>
+```
+
+Añade `--aviso <n>` o `--parada <n>` si el enunciado los fija. Según el código de salida:
+
+- **0**: sigue.
+- **10** (aviso): dilo en tu respuesta, con las cifras, y sigue.
+- **20** (parada): **para**, como con la regla de rondas: no lances más subagentes ni abras la PR, y entrega la retrospectiva con la salida del script.
+- **2** u otro (no se ha podido medir): para y dilo; no sigas sin medida.
+
+Superar el presupuesto no se resuelve en silencio: trae el estado y **decide Leonardo**, como con las excepciones de rondas. No subas los umbrales, cambies el instante de inicio ni toques el script para seguir. Una excepción vale solo para lo que Leonardo conceda.
+
 ## a. Escribir
 
 Lanza el subagente `spec-writer` para producir o actualizar el documento.
@@ -51,7 +70,7 @@ Límites:
 - Máximo **tres rondas sobre la misma zona**.
 - El documento **crece en vez de converger** si durante dos rondas seguidas aumentan las líneas, los requisitos o las preguntas sin que bajen los hallazgos bloqueantes y las preocupaciones. Crecer por registrar respuestas de la persona no cuenta.
 
-Al alcanzar cualquiera de los dos, **para**: no lances más correcciones ni abras la PR. Entrega una retrospectiva con la zona afectada, la evolución de las cifras por ronda, los hallazgos que persisten, la causa probable y una recomendación, justificada, entre:
+Al alcanzar cualquiera de los dos, o la parada del presupuesto, **para**: no lances más correcciones ni abras la PR. Entrega una retrospectiva con el consumo medido, la zona afectada, la evolución de las cifras por ronda, los hallazgos que persisten, la causa probable y una recomendación, justificada, entre:
 
 - **restar**: quitar alcance o requisitos;
 - **revertir**: volver a la versión de una ronda anterior (indica cuál);
@@ -105,6 +124,9 @@ Modo especificación:
 ## Decisiones
 <total; nuevas en este bucle, separando las de la persona de las resueltas por el bucle, con su fuente>
 
+## Coste
+Rondas: <n> · Subagentes lanzados: <n> · Tokens de salida + escritura de caché: <n, según scripts/spec-loop-usage.sh><; excepciones al presupuesto, si las hubo>
+
 ## Rondas del bucle
 <número; por ronda: líneas, requisitos, preguntas abiertas y hallazgos>
 
@@ -139,6 +161,9 @@ Modo diseño:
 | Dependencia | Para qué | Frente a no añadirla |
 |---|---|---|
 <una fila por dependencia; si no hay, «Ninguna.»>
+
+## Coste
+Rondas: <n> · Subagentes lanzados: <n> · Tokens de salida + escritura de caché: <n, según scripts/spec-loop-usage.sh><; excepciones al presupuesto, si las hubo>
 
 ## Rondas del bucle
 <número; por ronda: líneas, decisiones, preguntas abiertas y hallazgos>

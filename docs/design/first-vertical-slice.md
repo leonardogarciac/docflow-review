@@ -169,6 +169,7 @@ Paquetes bajo `dev.lgc.docflow`:
   - O-5 y O-6 con un multipart defectuoso: `409` o `INVALID_REQUEST` según el estado, con el intento auditado.
   - O-1: cada caso de `FILE_MISSING` e `INVALID_REQUEST` anterior.
   - O-1: un fichero de 10 485 760 bytes se acepta, también en una parte sin nombre; con 10 485 761, y con uno mucho mayor, el cliente recibe `413` `FILE_TOO_LARGE`, sin corte de conexión.
+  - O-1: un nombre de fichero de 250 caracteres acentuados se acepta si el PDF es válido.
   - O-5 y O-6 con un cuerpo muy superior a 16 KB: el cliente recibe `409` o `400` según el estado, sin corte de conexión, y el intento queda auditado sin motivo ni longitud, con la anotación de límite superado.
   - Fallo interno provocado, ruta inexistente y método no admitido: su código de D65.
 - **Alternativas:** enlace y validación automáticos de Spring (rompen el orden de D48 y dan cuerpos de error sin código); fijar aquí cada ajuste del contenedor (no se puede verificar sin ejecutarlo); para el cuerpo, 1 MB, sin límite o contarlo sin retenerlo.

@@ -92,17 +92,27 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 | D66 | Los 10 MB de tamaño máximo son 10 485 760 bytes (PA-38). | RF-01, RF-03 |
 | D67 | Una fecha de emisión impresa imposible (p. ej. 31/02/2026) se marca con un código propio, `INVALID_ISSUE_DATE`, con `issueDate` a `null`. No es `MISSING_ISSUE_DATE`: la fecha está, pero no existe (PA-39). | RF-13, RF-18, RF-22, RF-79 |
 | D68 | El cuerpo de la petición al aprobar o rechazar admite como máximo 16 KB (16 384 bytes) (PA-42). Si lo supera y el estado admite la decisión, la respuesta es `400` `INVALID_REQUEST`, también cuando el motivo es demasiado largo (no `REASON_REQUIRED`); si el estado no la admite, sigue siendo `409`. En ambos casos el intento se audita sin motivo ni longitud, anotando que se superó el límite; es una excepción a D51 (PA-43). | RF-54, RF-62 |
+| D69 | Las decisiones simultáneas sobre un documento en ERROR_EXTRACCION se tratan como sobre uno en revisión: gana la primera confirmada y la segunda recibe `DECISION_CONFLICT`, con el intento auditado (PA-44). | RF-58 |
+| D70 | Una factura sin divisa produce solo `MISSING_FIELD` (campo `currency`), sin `UNSUPPORTED_CURRENCY` (PA-45). | RF-18, RF-34 |
+| D71 | Un fallo interno sin reinicio que deje un documento en RECIBIDO o EXTRAYENDO lo pasa a ERROR_EXTRACCION, reintentable y sin contar intento (PA-46). | RF-70, RF-80 |
+| D72 | El fichero se valida en este orden: vacío, tamaño y tipo. Se responde solo con el primer incumplimiento (PA-47). | RF-02, RF-03, RF-05 |
+| D73 | Si en ERROR_EXTRACCION llegan a la vez un rechazo y una aprobación y se confirma el rechazo, la aprobación recibe `DOCUMENT_NOT_REVIEWABLE`, porque ese estado nunca la admite (PA-48). | RF-56, RF-58 |
+| D74 | La segunda de dos decisiones simultáneas recibe `DECISION_CONFLICT` aunque su cuerpo no sea válido o le falte el motivo: primero el estado y después el cuerpo, como en D48 (PA-49). | RF-54, RF-58 |
+| D75 | Si tampoco puede registrarse el paso a ERROR_EXTRACCION tras un fallo interno, el documento nunca se muestra en curso: las respuestas que lo devolverían dan `INTERNAL_ERROR` (PA-50). | RF-06, RF-47, RF-80 |
+| D76 | El número de intento cuenta los intentos iniciados, también los interrumpidos; el límite de tres sigue siendo de intentos completados con fallo, como en D42 (PA-51). | RF-12, RF-70 |
+| D77 | Una excepción inesperada del extractor es un fallo total de la extracción y cuenta como intento (PA-52). | RF-14, RF-80 |
+| D78 | El tipo del fichero se determina por la firma inicial de su contenido, no por la extensión ni por el tipo declarado (PA-53). | RF-02, RF-05 |
 
 ## 3. Requisitos
 
 ### 3.1 Subida de ficheros
 
-- **RF-01** *(Evento)* Cuando un cliente envía un fichero de un tipo permitido y de tamaño no superior a 10 MB (10 485 760 bytes), el sistema deberá crear un documento, registrar su recepción con estado RECIBIDO, extraerlo y validarlo antes de responder y devolver `201` con el documento, su identificador y `alreadyExisted: false`. Los tipos permitidos son PDF e imagen (PNG, JPEG). El cliente no puede asumir que el estado recibido en la respuesta de la subida sea el estado final para siempre.
-- **RF-02** *(No deseado)* Si el tipo del fichero enviado no está entre los permitidos, entonces el sistema deberá rechazar la petición indicando que el tipo no se admite y no deberá crear ningún documento. El rechazo no se audita: queda como error de cliente en el registro de la aplicación.
-- **RF-03** *(No deseado)* Si el tamaño del fichero enviado supera los 10 MB (10 485 760 bytes), entonces el sistema deberá rechazar la petición indicando que el fichero es demasiado grande y no deberá crear ningún documento. El rechazo no se audita: queda como error de cliente en el registro de la aplicación.
+- **RF-01** *(Evento)* Cuando un cliente envía un fichero de un tipo permitido y de tamaño no superior a 10 MB (10 485 760 bytes), el sistema deberá crear un documento, registrar su recepción con estado RECIBIDO, extraerlo y validarlo antes de responder y devolver `201` con el documento, su identificador y `alreadyExisted: false`, salvo fallo interno (RF-80). Los tipos permitidos son PDF e imagen (PNG, JPEG). El cliente no puede asumir que el estado recibido en la respuesta de la subida sea el estado final para siempre.
+- **RF-02** *(No deseado)* Si el fichero enviado, no vacío y de tamaño no superior a 10 MB, no es de un tipo permitido, entonces el sistema deberá rechazar la petición indicando que el tipo no se admite y no deberá crear ningún documento. El rechazo no se audita: queda como error de cliente en el registro de la aplicación. El tipo se determina por la firma inicial del contenido, no por la extensión ni por el tipo declarado.
+- **RF-03** *(No deseado)* Si el tamaño del fichero enviado supera los 10 MB (10 485 760 bytes), sea cual sea su tipo, entonces el sistema deberá rechazar la petición indicando que el fichero es demasiado grande y no deberá crear ningún documento. El rechazo no se audita: queda como error de cliente en el registro de la aplicación.
 - **RF-04** *(No deseado)* Si la petición de subida no incluye ningún fichero, entonces el sistema deberá rechazarla indicando que falta el fichero y no deberá crear ningún documento. El rechazo no se audita: queda como error de cliente en el registro de la aplicación.
-- **RF-05** *(No deseado)* Si el fichero enviado está vacío, entonces el sistema deberá rechazar la petición sin crear ningún documento y anotar un error de cliente en el registro de la aplicación. Si un fichero que supera la detección de tipo no es un PDF o imagen estructuralmente legible, el sistema deberá crear el documento y registrar su paso a ERROR_EXTRACCION.
-- **RF-06** *(Evento)* Cuando un cliente envía un fichero cuyo contenido es idéntico, byte a byte, al de un documento ya creado, el sistema deberá devolver `200` con ese documento existente y `alreadyExisted: true`, sin crear otro y sin modificar su estado ni su historial; si está en un estado final, lo devuelve en ese estado y no lo reabre.
+- **RF-05** *(No deseado)* Si el fichero enviado está vacío, entonces el sistema deberá rechazar la petición sin crear ningún documento y anotar un error de cliente en el registro de la aplicación. El fichero se comprueba en este orden: vacío, tamaño y tipo, y se responde solo con el primer incumplimiento. Si un fichero que supera la detección de tipo no es un PDF o imagen estructuralmente legible, el sistema deberá crear el documento y registrar su paso a ERROR_EXTRACCION.
+- **RF-06** *(Evento)* Cuando un cliente envía un fichero cuyo contenido es idéntico, byte a byte, al de un documento ya creado, el sistema deberá devolver `200` con ese documento existente y `alreadyExisted: true`, sin crear otro y sin modificar su estado ni su historial; si está en un estado final, lo devuelve en ese estado y no lo reabre. Excepción: el caso de RF-80 en que el documento sigue en curso.
 - **RF-07** *(Evento)* Cuando un cliente envía un fichero cuyo contenido difiere del de todos los documentos existentes aunque corresponda a la misma factura, el sistema deberá crear un documento nuevo, sujeto a la detección de duplicados de negocio.
 - **RF-72** *(No deseado)* Si llegan a la vez varias subidas del mismo fichero exacto, entonces el sistema deberá crear un solo documento y devolver ese mismo documento a todas.
 ### 3.2 Extracción
@@ -111,15 +121,16 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-09** *(Ubicuo)* El sistema deberá registrar RECIBIDO y EXTRAYENDO en el modelo y en la auditoría, sin ofrecerlos como estados observables en curso, y no deberá incluir en la cola de revisión un documento en ninguno de los dos.
 - **RF-10** *(Evento)* Cuando la extracción de un documento se completa, el sistema deberá registrar los campos extraídos (tipo de documento, emisor, cliente, número de factura, fecha de emisión, divisa, líneas, descuento, base imponible, tipo de IVA, IVA y total), con los campos ausentes a null y sin inventar ningún valor. En una factura o rectificativa sin descuento, el descuento es "0.00", nunca null; null significa que no se sabe.
 - **RF-11** *(Ubicuo)* El sistema deberá representar los importes, las cantidades y los precios unitarios como cadenas decimales con punto, y el tipo de IVA como porcentaje ("21", no 0,21).
-- **RF-12** *(Ubicuo)* El extractor simulado deberá devolver siempre el mismo resultado ante el mismo contenido de fichero (y el mismo número de intento). El escenario se reconoce por el contenido del fichero en un registro de escenarios. El registro es andamiaje del piloto y desaparece con el extractor real.
+- **RF-12** *(Ubicuo)* El extractor simulado deberá devolver siempre el mismo resultado ante el mismo contenido de fichero (y el mismo número de intento). El escenario se reconoce por el contenido del fichero en un registro de escenarios. El registro es andamiaje del piloto y desaparece con el extractor real. El número de intento cuenta los intentos iniciados (cada paso registrado a EXTRAYENDO), también los interrumpidos; el límite de tres de RF-70 sigue siendo de intentos completados con fallo.
 - **RF-13** *(Ubicuo)* El extractor simulado deberá poder producir, mediante el registro de escenarios y de forma reproducible, un resultado que lleve un documento a cada uno de los estados LISTO_PARA_REVISAR, NECESITA_REVISION y ERROR_EXTRACCION, y cada uno de los códigos de problema salvo los de duplicado. `DUPLICATE_OF` y `POSSIBLE_DUPLICATE_OF` no los produce el extractor, sino la comparación contra los documentos existentes (RF-37, RF-38): el registro aporta la extracción, y el estado previo del sistema, el contexto. El registro deberá incluir los 20 casos del golden dataset en versión PDF o imagen, un escenario de extracción parcial, uno de fecha de emisión imposible, uno de fallo total y otro que falla en el primer intento y responde en el reintento.
 - **RF-75** *(Evento)* Cuando el extractor simulado recibe un fichero estructuralmente legible cuyo contenido no está en el registro de escenarios, deberá devolver la extracción limpia genérica. La legibilidad se comprueba antes de consultar el registro.
-- **RF-14** *(No deseado)* Si la extracción de un documento falla por completo, entonces el sistema deberá conservar el documento, registrar su paso a ERROR_EXTRACCION con la causa del fallo y no incluirlo en la cola de revisión.
+- **RF-14** *(No deseado)* Si la extracción de un documento falla por completo, entonces el sistema deberá conservar el documento, registrar su paso a ERROR_EXTRACCION con la causa del fallo y no incluirlo en la cola de revisión. Una excepción inesperada del extractor es un fallo total y cuenta como intento completado con fallo.
 - **RF-15** *(Estado)* Mientras un documento esté en ERROR_EXTRACCION, el sistema deberá mostrarlo al consultarlo por identificador y al listar documentos por ese estado.
 - **RF-16** *(Evento)* Cuando se solicita el reintento de la extracción de un documento en ERROR_EXTRACCION con menos de tres intentos completados con fallo, el sistema deberá registrar el paso a EXTRAYENDO y repetir la extracción. Desde cualquier otro estado deberá responder con un error de conflicto sin cambiar el documento y auditar el intento.
 - **RF-17** *(Evento)* Cuando se completa un reintento de extracción, el sistema deberá ejecutar las validaciones sobre el nuevo resultado y volver a comprobar los duplicados.
-- **RF-70** *(No deseado)* Si un documento acumula tres intentos de extracción completados con fallo, contando el inicial, entonces su error es definitivo: el sistema deberá responder a un nuevo reintento con un error de conflicto sin cambiar el documento, auditar el intento y admitir solo su rechazo. Un intento interrumpido por un reinicio no cuenta.
+- **RF-70** *(No deseado)* Si un documento acumula tres intentos de extracción completados con fallo, contando el inicial, entonces su error es definitivo: el sistema deberá responder a un nuevo reintento con un error de conflicto sin cambiar el documento, auditar el intento y admitir solo su rechazo. Un intento interrumpido por un reinicio o por un fallo interno no cuenta.
 - **RF-71** *(Evento)* Cuando el sistema arranca y hay documentos en RECIBIDO o EXTRAYENDO, deberá registrar su paso a ERROR_EXTRACCION, reintentable.
+- **RF-80** *(No deseado)* Si un fallo interno sin reinicio deja un documento en RECIBIDO o EXTRAYENDO, entonces el sistema deberá registrar su paso a ERROR_EXTRACCION, reintentable y sin contar intento, y responder `INTERNAL_ERROR`. Una excepción inesperada del extractor no es este caso (RF-14). Si tampoco puede registrar ese paso, el documento queda como estaba hasta el siguiente arranque (RF-71), pero nunca se muestra en curso: las respuestas que lo devolverían (la subida idéntica y el detalle) dan `INTERNAL_ERROR`, y la cola y los listados no lo incluyen.
 - **RF-18** *(No deseado)* Si a una factura o rectificativa le falta un campo obligatorio (nombre del emisor, NIF del emisor, número de factura, fecha de emisión, divisa, al menos una línea, subtotal, tipo de IVA, importe de IVA o total) sin que haya fallo total, entonces el sistema deberá registrarlo como problema y enviar el documento a NECESITA_REVISION, sin pasar por ERROR_EXTRACCION. Cada ausencia es MISSING_FIELD con el campo afectado, salvo las que tienen código propio (RF-20 a RF-23, RF-32 y RF-33). Una fecha de emisión impresa imposible no es una ausencia (RF-79). El cliente no es obligatorio. También es MISSING_FIELD la falta de cantidad, precio unitario o importe en una línea presente, con el campo indicando la línea (p. ej. `lines[0].quantity`), y el descuento a null (campo `discountAmount`), salvo, para el descuento, que el documento lleve ILLEGIBLE o NOT_AN_INVOICE, que suprimen los problemas de ausencia.
 ### 3.3 Validaciones
 
@@ -141,7 +152,7 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-78** *(Estado)* Mientras falte alguno de los operandos de una validación aritmética (cuadre de línea, subtotal, IVA o total), el sistema no deberá ejecutarla ni registrar su código; deberá registrar el problema de ausencia que corresponda, sin acumular códigos de cuadre en cascada.
 - **RF-32** *(No deseado)* Si campos clave del documento no pueden leerse, entonces el sistema deberá registrar el problema ILLEGIBLE, dejar a null los campos ilegibles y no registrar además problemas de campo ausente por ellos.
 - **RF-33** *(No deseado)* Si el tipo de documento extraído es ticket o desconocido, entonces el sistema deberá registrar el problema NOT_AN_INVOICE y no registrar además problemas por los datos propios de una factura que el documento no tiene. Una rectificativa no lo dispara.
-- **RF-34** *(No deseado)* Si la divisa del documento no es EUR, entonces el sistema deberá registrar el problema UNSUPPORTED_CURRENCY.
+- **RF-34** *(No deseado)* Si el documento tiene divisa y no es EUR, entonces el sistema deberá registrar el problema UNSUPPORTED_CURRENCY. Sin divisa no se registra: solo el problema de ausencia (RF-18).
 - **RF-35** *(Evento)* Cuando la validación de un documento termina sin ningún problema, el sistema deberá registrar el paso a LISTO_PARA_REVISAR.
 - **RF-36** *(Evento)* Cuando la validación de un documento detecta al menos un problema, el sistema deberá registrar el paso a NECESITA_REVISION y no a LISTO_PARA_REVISAR.
 ### 3.4 Detección de duplicados
@@ -161,8 +172,8 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-45** *(Ubicuo)* La cola deberá ordenarse por llegada, el más antiguo primero, paginarse por límite y desplazamiento, con un límite por defecto de 50 y un máximo de 100 documentos por petición, y permitir filtrar por estado. Un `status` inexistente o existente pero ajeno a la cola (p. ej. APROBADO), un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico deberán producir un error `400` con código estable, sin devolver lista; un `limit` mayor de 100 se recorta a 100.
 - **RF-76** *(Ubicuo)* El listado de documentos por estado deberá ordenarse por llegada, el más antiguo primero, paginarse por límite y desplazamiento, con un límite por defecto de 50 y un máximo de 100 documentos por petición. Un `status` inexistente, un `limit` negativo, cero o no numérico, o un `offset` negativo o no numérico deberán producir un error `400` con código estable, sin devolver lista; un `limit` mayor de 100 se recorta a 100.
 - **RF-46** *(Evento)* Cuando un documento sale de LISTO_PARA_REVISAR o NECESITA_REVISION por una decisión, el sistema deberá dejar de mostrarlo en la cola.
-- **RF-47** *(Evento)* Cuando se consulta el detalle de un documento, el sistema deberá mostrar su estado, los campos extraídos, los problemas detectados con sus enlaces y su auditoría en orden cronológico.
-- **RF-48** *(No deseado)* Si se consulta un documento cuyo identificador no existe, entonces el sistema deberá responder con un error de documento no encontrado.
+- **RF-47** *(Evento)* Cuando se consulta el detalle de un documento, el sistema deberá mostrar su estado, los campos extraídos, los problemas detectados con sus enlaces y su auditoría en orden cronológico. Excepción: el caso de RF-80 en que el documento sigue en curso.
+- **RF-48** *(No deseado)* Si se consulta un documento, se pide su fichero original o se solicita su reintento con un identificador que no existe, entonces el sistema deberá responder con un error de documento no encontrado.
 - **RF-69** *(Evento)* Cuando se solicita el fichero original de un documento existente, el sistema deberá devolverlo con el mismo contenido que se subió.
 ### 3.6 Decisión del revisor
 
@@ -173,9 +184,9 @@ No se reabren. Cada una se refleja en los requisitos indicados.
 - **RF-53** *(No deseado)* Si un revisor intenta rechazar un documento en LISTO_PARA_REVISAR, NECESITA_REVISION o ERROR_EXTRACCION sin indicar un motivo, entonces el sistema deberá rechazar la petición con un error de motivo obligatorio, no deberá modificar el documento y deberá auditar el intento. Excepción (D68): si el cuerpo supera 16 384 bytes, la respuesta es `400` `INVALID_REQUEST` y no el error de motivo obligatorio, y el intento se audita sin motivo ni longitud (RF-54, RF-62).
 - **RF-54** *(Ubicuo)* El motivo es texto libre. El sistema deberá recortar sus espacios iniciales y finales, tratar como ausente el motivo que quede vacío y rechazar el que supere los 500 caracteres. Estas comprobaciones se hacen solo si el estado admite la decisión, y su rechazo se audita. El cuerpo de la petición de aprobar o rechazar admite como máximo 16 384 bytes (16 KB): si lo supera y el estado admite la decisión, el sistema deberá rechazarla con `400` `INVALID_REQUEST`, sin modificar el documento, y no con un error de motivo obligatorio, ni siquiera cuando el motivo sea demasiado largo o falte. Lo que la auditoría guarda de un motivo demasiado largo o de un cuerpo que supera el límite lo fija RF-62.
 - **RF-55** *(No deseado)* Si un revisor intenta aprobar o rechazar un documento en APROBADO o RECHAZADO, entonces el sistema deberá responder con un error de documento ya decidido, no deberá modificar el documento ni su decisión anterior y deberá registrar el intento en la auditoría. El estado se comprueba antes que el cuerpo de la petición: la respuesta es la misma venga como venga este.
-- **RF-56** *(No deseado)* Si se intenta aprobar un documento en ERROR_EXTRACCION, o aprobar o rechazar uno en RECIBIDO o EXTRAYENDO, entonces el sistema deberá responder con un error de conflicto (documento no revisable), no deberá modificar el documento y deberá auditar el intento. El estado se comprueba antes que el cuerpo de la petición: la respuesta es la misma venga como venga este.
+- **RF-56** *(No deseado)* Si se intenta aprobar un documento en ERROR_EXTRACCION, o aprobar o rechazar uno en RECIBIDO o EXTRAYENDO, entonces el sistema deberá responder con un error de conflicto (documento no revisable), no deberá modificar el documento y deberá auditar el intento. El estado se comprueba antes que el cuerpo de la petición: la respuesta es la misma venga como venga este. Lo mismo vale si la aprobación de un documento en ERROR_EXTRACCION llega a la vez que un rechazo que se confirma antes.
 - **RF-57** *(No deseado)* Si se intenta decidir sobre un documento cuyo identificador no existe, entonces el sistema deberá responder con un error de documento no encontrado.
-- **RF-58** *(No deseado)* Si dos decisiones sobre el mismo documento llegan a la vez, entonces el sistema deberá aplicar la primera confirmada, responder a la segunda con un error de conflicto y registrar ese intento en la auditoría.
+- **RF-58** *(No deseado)* Si dos decisiones sobre el mismo documento llegan a la vez, entonces el sistema deberá aplicar la primera confirmada, responder a la segunda con un error de conflicto y registrar ese intento en la auditoría. Si la segunda pedía una decisión que el estado admitía, el error es `DECISION_CONFLICT` sea cual sea su cuerpo, también sin el motivo obligatorio, con un motivo demasiado largo, no interpretable o de más de 16 384 bytes: prevalece sobre RF-51, RF-53 y RF-54. Si el estado no la admitía (aprobar en ERROR_EXTRACCION), se aplica RF-56.
 ### 3.7 Auditoría
 
 - **RF-59** *(Evento)* Cuando un documento cambia de estado, el sistema deberá registrar el documento, el estado de origen, el estado de destino, el instante, el evento que lo causó y el actor que lo provocó. El actor es solo el rol, «cliente», «revisor» o «sistema» (la subida y el reintento son del cliente), sin identificador libre del cliente.
@@ -199,8 +210,8 @@ stateDiagram-v2
     RECIBIDO --> EXTRAYENDO
     EXTRAYENDO --> LISTO_PARA_REVISAR: sin problemas
     EXTRAYENDO --> NECESITA_REVISION: con problemas
-    EXTRAYENDO --> ERROR_EXTRACCION: fallo total o reinicio
-    RECIBIDO --> ERROR_EXTRACCION: reinicio
+    EXTRAYENDO --> ERROR_EXTRACCION: fallo total, fallo interno o reinicio
+    RECIBIDO --> ERROR_EXTRACCION: fallo interno o reinicio
     ERROR_EXTRACCION --> EXTRAYENDO: reintento (máximo 3 fallos)
     ERROR_EXTRACCION --> RECHAZADO: motivo obligatorio
     LISTO_PARA_REVISAR --> APROBADO
@@ -230,6 +241,8 @@ Estados finales: `APROBADO` y `RECHAZADO`. `ERROR_EXTRACCION` no es final mientr
 | T-11 | EXTRAYENDO | Arranque del sistema tras un reinicio | ERROR_EXTRACCION | Sistema | Causa (extracción interrumpida) y número de intento | RF-71 |
 | T-12 | ERROR_EXTRACCION | Rechazo con motivo | RECHAZADO | Revisor | Motivo (obligatorio) | RF-52, RF-61 |
 | T-13 | RECIBIDO | Arranque del sistema tras un reinicio | ERROR_EXTRACCION | Sistema | Causa (extracción interrumpida) | RF-71 |
+| T-14 | EXTRAYENDO | Fallo interno sin reinicio | ERROR_EXTRACCION | Sistema | Causa (fallo interno) y número de intento | RF-80 |
+| T-15 | RECIBIDO | Fallo interno sin reinicio | ERROR_EXTRACCION | Sistema | Causa (fallo interno) | RF-80 |
 
 En todas las transiciones se registran además el documento, el estado de origen y de destino, el instante, el evento y el actor (RF-59).
 
@@ -238,12 +251,12 @@ En todas las transiciones se registran además el documento, el estado de origen
 | Id | Estado | Evento | Resultado | Auditoría | Requisitos |
 |---|---|---|---|---|---|
 | E-01 | APROBADO, RECHAZADO | Aprobar o rechazar, con cualquier cuerpo | Error de documento ya decidido; nada cambia | Se registra el intento (acción intentada, motivo, actor, instante, estado actual); con un cuerpo de más de 16 384 bytes, sin motivo ni longitud y anotando que se superó el límite | RF-55, RF-62 |
-| E-02 | LISTO_PARA_REVISAR, NECESITA_REVISION; ERROR_EXTRACCION (rechazar) | Decisión admisible con el motivo ausente donde es obligatorio o de más de 500 caracteres, o con un cuerpo no interpretable o de más de 16 384 bytes | Error `400`; nada cambia | Se registra el intento; con un cuerpo de más de 16 384 bytes, sin motivo ni longitud y anotando que se superó el límite | RF-51, RF-53, RF-54, RF-62 |
+| E-02 | LISTO_PARA_REVISAR, NECESITA_REVISION; ERROR_EXTRACCION (rechazar) | Decisión admisible con el motivo ausente donde es obligatorio o de más de 500 caracteres, o con un cuerpo no interpretable o de más de 16 384 bytes | Error `400`; nada cambia. No se aplica a la segunda de dos decisiones simultáneas (E-07) | Se registra el intento; con un cuerpo de más de 16 384 bytes, sin motivo ni longitud y anotando que se superó el límite | RF-51, RF-53, RF-54, RF-62 |
 | E-03 | RECIBIDO, EXTRAYENDO (aprobar o rechazar); ERROR_EXTRACCION (aprobar) | Decisión no permitida, con cualquier cuerpo | Error de conflicto (documento no revisable); el documento no cambia | Se registra el intento; con un cuerpo de más de 16 384 bytes, sin motivo ni longitud y anotando que se superó el límite | RF-56, RF-62 |
 | E-04 | Cualquiera salvo ERROR_EXTRACCION | Solicitar reintento de extracción | Error de conflicto; el documento no cambia | Se registra el intento | RF-16, RF-62 |
-| E-05 | Cualquiera | Subir un fichero de contenido idéntico a uno existente | Se devuelve el documento existente con `200`, también si está en estado final; no se reabre | Sin registro: no hay transición | RF-06 |
+| E-05 | Cualquiera | Subir un fichero de contenido idéntico a uno existente | Se devuelve el documento existente con `200`, también si está en estado final; no se reabre. Excepción: si sigue en curso tras un fallo (RF-80), `INTERNAL_ERROR` | Sin registro: no hay transición | RF-06, RF-80 |
 | E-06 | — (no existe) | Subir un fichero no válido | Error; no se crea documento | Sin auditoría; error de cliente en el registro de la aplicación | RF-02, RF-03, RF-04, RF-05 |
-| E-07 | LISTO_PARA_REVISAR, NECESITA_REVISION | Segunda de dos decisiones simultáneas | Error de conflicto; vale la primera confirmada | Se registra el intento | RF-58 |
+| E-07 | LISTO_PARA_REVISAR, NECESITA_REVISION; ERROR_EXTRACCION (rechazar) | Segunda de dos decisiones simultáneas | `DECISION_CONFLICT`, sea cual sea el cuerpo; vale la primera confirmada | Se registra el intento; con un cuerpo de más de 16 384 bytes, sin motivo ni longitud y anotando que se superó el límite | RF-58, RF-62 |
 | E-08 | ERROR_EXTRACCION | Reintento con tres fallos completados | Error de conflicto; el documento no cambia | Se registra el intento | RF-70, RF-62 |
 
 ## 5. Contrato de API propuesto
@@ -282,7 +295,7 @@ Propuesta de contrato; Los importes, cantidades y tipos son cadenas decimales co
 - `decision` es `null` mientras el documento no está decidido.
 - `issues` es una lista de objetos: `code`, `field` cuando aplique y `relatedDocumentId` en los duplicados. Para comparar con el golden dataset, un duplicado se convierte a su forma compuesta (`DUPLICATE_OF:<id>`).
 - `history` incluye transiciones y, con `type: "ATTEMPT"`, los intentos rechazados (RF-62), cuyo motivo, si superaba los 500 caracteres, va recortado a 500, con la anotación de recorte y la longitud original recibida (salvo que el cuerpo de la petición superase los 16 384 bytes: entonces la entrada no lleva motivo ni longitud y anota que se superó el límite); forma parte del detalle, en orden cronológico; `actor` es solo el rol: cliente, revisor o sistema.
-- `file.contentType` depende de los tipos permitidos (PDF e imagen).
+- `file.contentType` es el tipo detectado por la firma del contenido (PDF, PNG o JPEG), no el declarado; la descarga (O-8) usa el mismo.
 
 ### 5.3 Errores
 
@@ -295,14 +308,14 @@ Toda respuesta de error tiene la forma `{"code": "…", "message": "…en españ
 | `FILE_TOO_LARGE` | 413 | Tamaño superior a 10 MB (10 485 760 bytes). | RF-03 |
 | `FILE_INVALID` | 400 | Fichero vacío. | RF-05 |
 | `DOCUMENT_NOT_FOUND` | 404 | El identificador no existe. | RF-48, RF-57 |
-| `REASON_REQUIRED` | 400 | Falta el motivo donde es obligatorio, o supera los 500 caracteres, en un documento cuyo estado admite la decisión, con un cuerpo de como máximo 16 384 bytes. | RF-51, RF-53, RF-54 |
+| `REASON_REQUIRED` | 400 | Falta el motivo donde es obligatorio, o supera los 500 caracteres, en un documento cuyo estado admite la decisión, con un cuerpo de como máximo 16 384 bytes. No se aplica a la segunda de dos decisiones simultáneas (RF-58). | RF-51, RF-53, RF-54 |
 | `DOCUMENT_ALREADY_DECIDED` | 409 | Decisión sobre un documento APROBADO o RECHAZADO. | RF-55 |
 | `DOCUMENT_NOT_REVIEWABLE` | 409 | Aprobar o rechazar en RECIBIDO o EXTRAYENDO, o aprobar en ERROR_EXTRACCION. | RF-56 |
 | `EXTRACTION_NOT_FAILED` | 409 | Reintento sobre un documento que no está en ERROR_EXTRACCION. | RF-16 |
 | `EXTRACTION_ATTEMPTS_EXHAUSTED` | 409 | Reintento con tres intentos completados con fallo. | RF-70 |
-| `DECISION_CONFLICT` | 409 | Decisión simultánea sobre el mismo documento. | RF-58 |
-| `INVALID_REQUEST` | 400 | Petición mal formada (cuerpo no interpretable o campos de tipo incorrecto) o, al aprobar o rechazar, cuerpo de más de 16 384 bytes, aunque el motivo sea demasiado largo. En una decisión, solo si el estado la admite; si no, `409`. En los listados, `status` inexistente (o, en la cola, ajeno a ella), `limit` negativo, cero o no numérico, u `offset` negativo o no numérico. | RF-68, RF-45, RF-54, RF-76 |
-| `INTERNAL_ERROR` | 500 | Fallo interno del sistema. | RF-68 |
+| `DECISION_CONFLICT` | 409 | Segunda de dos decisiones simultáneas sobre el mismo documento, si el estado admitía la suya. | RF-58 |
+| `INVALID_REQUEST` | 400 | Petición mal formada (cuerpo no interpretable o campos de tipo incorrecto) o, al aprobar o rechazar, cuerpo de más de 16 384 bytes, aunque el motivo sea demasiado largo. En una decisión, solo si el estado la admite y no es la segunda de dos simultáneas (RF-58); si no, `409`. En los listados, `status` inexistente (o, en la cola, ajeno a ella), `limit` negativo, cero o no numérico, u `offset` negativo o no numérico. | RF-68, RF-45, RF-54, RF-76 |
+| `INTERNAL_ERROR` | 500 | Fallo interno del sistema. Si deja un documento en curso, además pasa a ERROR_EXTRACCION; si eso no puede registrarse, pedir ese documento también da este error (RF-80). | RF-68, RF-80 |
 | `ROUTE_NOT_FOUND` | 404 | La ruta pedida no existe. | RF-68 |
 | `METHOD_NOT_ALLOWED` | 405 | La ruta existe pero no admite el método. | RF-68 |
 
@@ -323,7 +336,7 @@ Lista cerrada: los códigos exactos del golden dataset, sin cambios, más `MISSI
 | `POSSIBLE_DUPLICATE_OF:<id>` | Mismo NIF de emisor y número que `<id>`, con total distinto o sin total en alguno de los dos. | RF-38 | `duplicate-conflict` |
 | `ILLEGIBLE` | Campos clave ilegibles; van a null. | RF-32 | `illegible` |
 | `NOT_AN_INVOICE` | El tipo extraído es ticket o desconocido. | RF-33 | `receipt` |
-| `UNSUPPORTED_CURRENCY` | Divisa distinta de EUR. | RF-34 | `foreign-currency` |
+| `UNSUPPORTED_CURRENCY` | Divisa presente y distinta de EUR. | RF-34 | `foreign-currency` |
 | `MISSING_FIELD` | Falta un campo obligatorio sin código específico; indica el campo afectado, también el de una línea (`lines[0].quantity`) y `discountAmount`. | RF-18, RF-78 | — |
 | `SUBTOTAL_MISMATCH` | La suma de líneas menos el descuento no da el subtotal impreso. | RF-31 | — |
 | `LINE_AMOUNT_MISMATCH` | El importe de una línea no es cantidad por precio unitario redondeado al céntimo; indica el campo afectado. | RF-77 | — |
@@ -340,19 +353,19 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | Requisito | Nivel | Test que lo verificará | Estado |
 |---|---|---|---|
 | RF-01 | API | Subir un PDF o una imagen válidos devuelve `201` con el identificador el documento ya extraído y `alreadyExisted: false`; el historial contiene la recepción en RECIBIDO. | definido |
-| RF-02 | API | Subir un fichero de tipo no permitido devuelve el error de tipo no admitido, la cola y el listado siguen vacíos, no hay auditoría y el registro de la aplicación anota un error de cliente. | definido |
-| RF-03 | API | Subir un fichero de 10 485 761 bytes devuelve error de tamaño y no crea documento; uno de exactamente 10 485 760 bytes se acepta. | definido |
+| RF-02 | API | Subir un fichero de tipo no permitido devuelve el error de tipo no admitido (uno además de más de 10 MB, el de tamaño), la cola y el listado siguen vacíos, no hay auditoría y el registro de la aplicación anota un error de cliente. Un texto llamado `x.pdf` y declarado `application/pdf` se rechaza; un PDF válido con otra extensión y otro tipo declarado se acepta. | definido |
+| RF-03 | API | Subir un fichero de 10 485 761 bytes devuelve error de tamaño y no crea documento; uno de exactamente 10 485 760 bytes se acepta. Uno de tipo no permitido y demasiado grande da el error de tamaño. | definido |
 | RF-04 | API | Subir sin fichero devuelve el error de fichero ausente y no crea documento. | definido |
-| RF-05 | API | Un fichero vacío se rechaza sin crear documento; uno que supera la detección de tipo pero no es legible crea un documento en ERROR_EXTRACCION. | definido |
+| RF-05 | API | Un fichero vacío se rechaza sin crear documento; uno que supera la detección de tipo pero no es legible crea un documento en ERROR_EXTRACCION. El vacío da `FILE_INVALID`, no el error de tipo. | definido |
 | RF-06 | API | Subir dos veces el mismo fichero devuelve `201` con `alreadyExisted: false` y después `200` con el mismo identificador y `alreadyExisted: true`, hay un único documento y el historial no cambia; también si el documento está en estado final. | definido |
 | RF-07 | API | Subir clean-21 y después otro fichero de contenido distinto con la misma factura crea dos documentos y el segundo queda marcado como duplicado. | definido |
 | RF-08 | INT | Tras subir un fichero, el historial contiene la secuencia RECIBIDO → EXTRAYENDO antes de cualquier estado posterior. | definido |
 | RF-09 | API | Tras subir un fichero, RECIBIDO y EXTRAYENDO constan en el historial, la respuesta no los da como estado actual y la cola no contiene documentos en ellos. | definido |
 | RF-10 | API | El detalle de un documento extraído coincide campo a campo con el expected.json del caso del golden dataset, con null donde el documento no lo dice. Una factura sin descuento devuelve "0.00". | definido |
 | RF-11 | API | El detalle de clean-21 devuelve "193.36", "4" y "21" como cadenas, y ningún importe como número. | definido |
-| RF-12 | U | Extraer diez veces el mismo contenido produce resultados idénticos. | definido |
+| RF-12 | U, INT | Extraer diez veces el mismo contenido produce resultados idénticos. En integración, tras un primer intento interrumpido, el reintento es el intento 2 y los fallos completados siguen en cero. | definido |
 | RF-13 | U | Para los escenarios del registro (20 casos del golden dataset, extracción parcial, fecha de emisión imposible, fallo total y fallo con reintento), el extractor devuelve el resultado previsto. Ningún resultado del extractor trae códigos de duplicado; en los casos de duplicado se comprueba solo la extracción. | definido |
-| RF-14 | INT | Una entrada que provoca fallo total deja el documento en ERROR_EXTRACCION, con la causa en el historial y ausente de la cola. | definido |
+| RF-14 | INT | Una entrada que provoca fallo total deja el documento en ERROR_EXTRACCION, con la causa en el historial y ausente de la cola. Un extractor que lanza una excepción inesperada deja el documento en ERROR_EXTRACCION y cuenta el intento. | definido |
 | RF-15 | API | Un documento en ERROR_EXTRACCION se recupera por identificador y aparece en el listado filtrado por ese estado. | definido |
 | RF-16 | INT | Con el escenario que falla una vez, reintentar registra la transición a EXTRAYENDO y el resultado con éxito; reintentar desde otro estado da conflicto y queda auditado. | definido |
 | RF-17 | INT | Un reintento que acierta lleva el documento a LISTO_PARA_REVISAR o NECESITA_REVISION y vuelve a comprobar duplicados. | definido |
@@ -372,7 +385,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-31 | U | Un documento cuyo subtotal impreso no es la suma de líneas menos descuento produce SUBTOTAL_MISMATCH y, si su IVA cuadra con el subtotal impreso, no produce TAX_MISMATCH. | definido |
 | RF-32 | U | El caso illegible produce exactamente ILLEGIBLE, con los campos ilegibles a null. | definido |
 | RF-33 | U | El caso receipt produce exactamente NOT_AN_INVOICE, un tipo desconocido también y credit-note no. | definido |
-| RF-34 | U | El caso foreign-currency produce exactamente UNSUPPORTED_CURRENCY. | definido |
+| RF-34 | U | El caso foreign-currency produce exactamente UNSUPPORTED_CURRENCY. Una factura sin divisa produce MISSING_FIELD `currency` y no UNSUPPORTED_CURRENCY. | definido |
 | RF-35 | INT | El caso clean-21 termina en LISTO_PARA_REVISAR. | definido |
 | RF-36 | INT | Cada caso con problema del golden dataset termina en NECESITA_REVISION. | definido |
 | RF-37 | INT | Tras clean-21, subir duplicate-exact crea un segundo documento en NECESITA_REVISION con DUPLICATE_OF apuntando al primero. Con coincidentes previos de igual y de distinto importe, el nuevo lleva DUPLICATE_OF y POSSIBLE_DUPLICATE_OF, cada uno apuntando al más antiguo de su grupo. | definido |
@@ -386,7 +399,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-45 | API | Con más de 100 documentos, la cola los devuelve del más antiguo al más reciente, respeta límite y desplazamiento, da 50 sin límite, nunca más de 100 y filtra por estado. Un `status` inexistente, `limit` negativo, cero o no numérico y `offset` negativo o no numérico dan `400` `INVALID_REQUEST` sin lista; `limit=101` se recorta a 100. Un `status` existente ajeno a la cola, como APROBADO, da el mismo `400`, no una lista vacía. | definido |
 | RF-46 | API | Tras aprobar o rechazar un documento, ya no aparece en la cola. | definido |
 | RF-47 | API | El detalle de un documento aprobado contiene estado, campos, problemas, motivo y la auditoría completa en orden cronológico. | definido |
-| RF-48 | API | Consultar un identificador inexistente devuelve el error de documento no encontrado. | definido |
+| RF-48 | API | Consultar, descargar o reintentar un identificador inexistente devuelve `404` `DOCUMENT_NOT_FOUND`. | definido |
 | RF-49 | API | Aprobar clean-21, con y sin motivo, lo deja en APROBADO y lo registra en el historial. | definido |
 | RF-50 | API | Aprobar total-mismatch con motivo lo deja en APROBADO y el historial contiene el motivo y TOTAL_MISMATCH. | definido |
 | RF-51 | API | Aprobar un documento en NECESITA_REVISION sin motivo devuelve el error de motivo y el documento sigue en NECESITA_REVISION, con el intento en la auditoría. | definido |
@@ -396,7 +409,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-55 | API | Aprobar un documento ya rechazado devuelve el error de ya decidido, el documento sigue RECHAZADO con su motivo original y el historial contiene el intento; rechazarlo sin motivo o con un cuerpo no interpretable devuelve el mismo `409` y también se audita. | definido |
 | RF-56 | API | Aprobar un documento en ERROR_EXTRACCION, con o sin motivo, devuelve un conflicto, no lo cambia y deja el intento en la auditoría. | definido |
 | RF-57 | API | Aprobar un identificador inexistente devuelve el error de documento no encontrado. | definido |
-| RF-58 | INT | Dos peticiones simultáneas, una de aprobar y otra de rechazar, dejan la primera confirmada; la segunda recibe conflicto y queda registrada como intento. | definido |
+| RF-58 | INT | Dos peticiones simultáneas, una de aprobar y otra de rechazar, dejan la primera confirmada; la segunda recibe conflicto y queda registrada como intento. Lo mismo con dos rechazos simultáneos de un documento en ERROR_EXTRACCION. La segunda con un cuerpo no válido o sin motivo recibe `DECISION_CONFLICT`. En ERROR_EXTRACCION, una aprobación simultánea con un rechazo que se confirma antes recibe `DOCUMENT_NOT_REVIEWABLE`. | definido |
 | RF-59 | INT | Cada transición de un recorrido completo deja un registro con origen, destino, instante, evento y actor («cliente», «revisor» o «sistema»). | definido |
 | RF-60 | INT | El registro de la transición de total-mismatch contiene TOTAL_MISMATCH; el de clean-21 contiene una lista vacía. | definido |
 | RF-61 | INT | El registro de una aprobación y el de un rechazo contienen el motivo enviado. | definido |
@@ -408,7 +421,7 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-67 | INT | Tras reiniciar, reintentar un documento en ERROR_EXTRACCION con intentos disponibles funciona sin volver a subir el fichero. | definido |
 | RF-68 | API | Cada error del contrato devuelve un código estable y un mensaje no vacío y en español, incluidos un fallo interno provocado (`500` `INTERNAL_ERROR`), una ruta inexistente (`404` `ROUTE_NOT_FOUND`) y un método no admitido (`405` `METHOD_NOT_ALLOWED`). | definido |
 | RF-69 | API | Descargar el fichero de un documento devuelve los mismos bytes que se subieron. | definido |
-| RF-70 | INT | Tras tres fallos completados, un reintento da conflicto auditado y el documento admite rechazo; un intento interrumpido no cuenta. | definido |
+| RF-70 | INT | Tras tres fallos completados, un reintento da conflicto auditado y el documento admite rechazo; un intento interrumpido por un reinicio o por un fallo interno no cuenta. | definido |
 | RF-71 | INT | Tras reiniciar con documentos en RECIBIDO y en EXTRAYENDO, quedan en ERROR_EXTRACCION y admiten reintento. | definido |
 | RF-72 | INT | Varias subidas simultáneas del mismo fichero dejan un único documento. | definido |
 | RF-73 | INT | Dos subidas simultáneas de la misma factura en ficheros distintos crean dos documentos y solo el segundo confirmado queda marcado. | definido |
@@ -418,10 +431,11 @@ Cada requisito se verificará con el test descrito. Niveles: **U** = test unitar
 | RF-77 | U | Una línea cuyo importe no es cantidad por precio unitario redondeado produce LINE_AMOUNT_MISMATCH con el campo; el caso rounding no. | definido |
 | RF-78 | U | Sin subtotal, tipo o importe de IVA o total, sin cantidad, precio o importe de una línea, o con el descuento a null, no se ejecuta la validación que usa el dato ausente ni se registra su código; queda solo el problema de ausencia (o ILLEGIBLE o NOT_AN_INVOICE cuando lo suprimen). | definido |
 | RF-79 | U | Una factura con fecha de emisión 31/02/2026 produce INVALID_ISSUE_DATE con issueDate null, sin MISSING_ISSUE_DATE, MISSING_FIELD ni FUTURE_DATE. | definido |
+| RF-80 | INT | Si falla el registro del resultado de la extracción, o el paso a EXTRAYENDO en la subida, la respuesta es `500` `INTERNAL_ERROR` y el documento queda en ERROR_EXTRACCION, con actor «sistema» en el historial, sin contar intento y admitiendo reintento. Si tampoco puede registrarse el paso a ERROR_EXTRACCION, pasa a él al reiniciar. En ese caso, la subida idéntica y el detalle dan `INTERNAL_ERROR` y la cola y los listados no lo incluyen. Aparte, si en un reintento falla el paso a EXTRAYENDO, la respuesta es `500` `INTERNAL_ERROR` y el documento no cambia. | definido |
 
 ## 8. Preguntas
 
-Las preguntas PA-01 a PA-35, PA-37 a PA-39, PA-42 y PA-43 están **resueltas** y no queda ninguna abierta en esta especificación. Cada decisión consta en la tabla de la sección 2; las opciones que se valoraron quedan en el historial de git o en el documento de diseño (`docs/design/first-vertical-slice.md`). PA-42 y PA-43 se plantearon en el documento de diseño y constan aquí porque fijan comportamiento observable (el límite del cuerpo al aprobar o rechazar y su auditoría). PA-36, PA-40 y PA-41 no figuran aquí porque son preguntas del documento de diseño.
+Las preguntas PA-01 a PA-35, PA-37 a PA-39 y PA-42 a PA-53 están **resueltas** y no queda ninguna abierta en esta especificación. Cada decisión consta en la tabla de la sección 2; las opciones que se valoraron quedan en el historial de git o en el documento de diseño (`docs/design/first-vertical-slice.md`). PA-42 y PA-43 se plantearon en el documento de diseño y constan aquí porque fijan comportamiento observable (el límite del cuerpo al aprobar o rechazar y su auditoría). PA-36, PA-40 y PA-41 no figuran aquí porque son preguntas del documento de diseño.
 
 | Pregunta | Tema | Consta en |
 |---|---|---|
@@ -465,6 +479,16 @@ Las preguntas PA-01 a PA-35, PA-37 a PA-39, PA-42 y PA-43 están **resueltas** y
 | PA-39 | Fecha de emisión impresa imposible | D67 |
 | PA-42 | Tamaño máximo del cuerpo al aprobar o rechazar | D68 |
 | PA-43 | Auditoría y respuesta cuando el cuerpo supera el límite | D68 |
+| PA-44 | Decisiones simultáneas sobre un documento en error de extracción | D69 |
+| PA-45 | Problemas de una factura sin divisa | D70 |
+| PA-46 | Documento en curso tras un fallo interno sin reinicio | D71 |
+| PA-47 | Orden de validación del fichero | D72 |
+| PA-48 | Aprobación simultánea con un rechazo en error de extracción | D73 |
+| PA-49 | Segunda decisión simultánea con un cuerpo no válido | D74 |
+| PA-50 | Visibilidad de un documento cuyo paso a error no se puede registrar | D75 |
+| PA-51 | Qué cuenta el número de intento | D76 |
+| PA-52 | Excepción inesperada del extractor | D77 |
+| PA-53 | Cómo se determina el tipo del fichero | D78 |
 
 ### Preguntas abiertas
 

@@ -72,10 +72,10 @@ Paquetes bajo `dev.lgc.docflow`:
 
 ### DD-6 Contenido idéntico: SHA-256 con restricción única
 
-- **Decisión:** se calcula el SHA-256 de los bytes recibidos y se inserta con `ON CONFLICT (content_hash) DO NOTHING`. Si no inserta, se devuelve el documento existente (`200`, `alreadyExisted: true`) sin escribir nada, en cualquier estado.
+- **Decisión:** se calcula el SHA-256 de los bytes recibidos y se inserta con `ON CONFLICT (content_hash) DO NOTHING`. Si no inserta, se devuelve el documento existente (`200`, `alreadyExisted: true`) sin escribir nada, en cualquier estado. La respuesta se compone según DD-9, que fija la de un documento que sigue en curso (D75).
 - **Alternativas:** consultar antes de insertar (dos subidas simultáneas crearían dos); comparar los bytes (no admite restricción única sobre 10 MB); bloqueo en memoria (no sobrevive al reinicio ni protege solo).
 - **Motivo:** la base de datos garantiza la unicidad también con subidas simultáneas y tras reiniciar; una colisión de SHA-256 es despreciable como criterio de «idéntico byte a byte».
-- **Cubre:** RF-06, RF-07, RF-66, RF-72 (D5, D16, D26, D59).
+- **Cubre:** RF-06, RF-07, RF-66, RF-72, RF-80 (D5, D16, D26, D59, D75).
 
 ### DD-7 Identificadores UUID v4 y orden de llegada aparte
 
@@ -86,11 +86,11 @@ Paquetes bajo `dev.lgc.docflow`:
 
 ### DD-8 Subida y reintento en tres transacciones, síncronos
 
-- **Decisión:** (T1) documento en RECIBIDO, fichero y auditoría T-01; (T2) paso a EXTRAYENDO e incremento de `attempts_started`; extracción fuera de transacción; (T3) resultado, problemas, estado final y auditoría. El reintento (O-7) repite T2 y T3 sobre el fichero guardado. Un fallo del extractor incrementa `attempts_failed` y lleva a ERROR_EXTRACCION. T2 es condicional sobre el estado de partida (RECIBIDO en la subida; ERROR_EXTRACCION con `attempts_failed < 3` en el reintento), y T3 sobre EXTRAYENDO con la `version` que dejó T2. Si la T2 de O-7 no actualiza ninguna fila (otro reintento o un rechazo T-12 se adelantó), se relee y se reevalúa desde el principio: si ya no se admite, `409` `EXTRACTION_NOT_FAILED` o `EXTRACTION_ATTEMPTS_EXHAUSTED`, con el intento auditado (DD-12). Si no actualiza la T2 de la subida o una T3, no se escribe nada (ni estado, ni problemas, ni auditoría) y se responde con el documento (DD-9).
+- **Decisión:** (T1) documento en RECIBIDO, fichero y auditoría T-01; (T2) paso a EXTRAYENDO e incremento de `attempts_started`; extracción fuera de transacción; (T3) resultado, problemas, estado final y auditoría. El reintento (O-7) repite T2 y T3 sobre el fichero guardado. Un fallo del extractor, incluida una excepción inesperada suya (D77), incrementa `attempts_failed` y lleva a ERROR_EXTRACCION. T2 es condicional sobre el estado de partida (RECIBIDO en la subida; ERROR_EXTRACCION con `attempts_failed < 3` en el reintento), y T3 sobre EXTRAYENDO con la `version` que dejó T2. Si la T2 de O-7 no actualiza ninguna fila (otro reintento o un rechazo T-12 se adelantó), se relee y se reevalúa desde el principio: si ya no se admite, `409` `EXTRACTION_NOT_FAILED` o `EXTRACTION_ATTEMPTS_EXHAUSTED`, con el intento auditado (DD-12). Si no actualiza la T2 de la subida o una T3, no se escribe nada (ni estado, ni problemas, ni auditoría) y se responde con el documento (DD-9).
 - **Alternativas:** una sola transacción (tras un reinicio no quedaría ningún documento en curso, y D38, D42 y D46 quedarían sin efecto); cola asíncrona (contra D9). Tras un fallo interno, dejar el documento en curso hasta reiniciar o deshacer su creación.
 - **Motivo:** cada paso confirmado sobrevive a una caída y la recuperación (DD-13) lo encuentra.
-- **Fallo interno sin reinicio** (p. ej. falla T3): la petición que dejó el documento en curso lo pasa a ERROR_EXTRACCION, sin contar intento y con su auditoría (actor «sistema», evento «fallo interno»), condicionado al estado y la `version` que ella dejó, y responde `INTERNAL_ERROR`. Si tampoco puede escribirlo, lo hace la recuperación al arrancar (DD-13). Los pares de estados son los de T-05 y T-13; la tabla 4.1 no nombra este evento.
-- **Cubre:** RF-01, RF-08, RF-09, RF-14, RF-16, RF-17, RF-35, RF-36, RF-67, RF-70.
+- **Fallo interno sin reinicio** (p. ej. falla T3): la petición que dejó el documento en curso lo pasa a ERROR_EXTRACCION, sin contar intento y con su auditoría (actor «sistema», evento «fallo interno»), condicionado al estado y la `version` que ella dejó, y responde `INTERNAL_ERROR`. Si tampoco puede escribirlo, lo hace la recuperación al arrancar (DD-13). Son las transiciones T-14 y T-15 (D71).
+- **Cubre:** RF-01, RF-08, RF-09, RF-14, RF-16, RF-17, RF-35, RF-36, RF-67, RF-70, RF-80.
 
 ### DD-9 Los estados en curso no se muestran
 
@@ -98,7 +98,7 @@ Paquetes bajo `dev.lgc.docflow`:
 - **Respuesta de O-3 con `status=RECIBIDO` o `EXTRAYENDO`:** `200` con lista vacía: son estados válidos del listado, aunque no observables en este corte. En la cola (O-4) son ajenos y dan `400` (D62).
 - **Alternativas:** devolver el estado en curso (contra D9 y RF-09); bloqueo en memoria por contenido (más estado que mantener y liberar); `400` en O-3 para esos dos estados.
 - **Motivo:** la extracción simulada es inmediata; la espera es corta y todas las subidas simultáneas reciben el mismo documento ya procesado. La espera tiene un tope configurable, que solo se alcanza si un fallo interno impide también sacar el documento de en curso (DD-8); al alcanzarlo, `INTERNAL_ERROR`.
-- **Cubre:** RF-09, RF-43, RF-72.
+- **Cubre:** RF-09, RF-43, RF-72, RF-80 (D75).
 
 ### DD-10 Duplicados serializados por emisor y número
 
@@ -109,14 +109,14 @@ Paquetes bajo `dev.lgc.docflow`:
 
 ### DD-11 Decisiones simultáneas con control optimista
 
-- **Decisión:** O-5 y O-6 leen estado y `version`, comprueban existencia, estado y cuerpo en ese orden (D48) y aplican `UPDATE … WHERE id = ? AND version = ?` junto con la auditoría. Si no actualiza ninguna fila, se relee: si el documento ya está decidido, `DECISION_CONFLICT` e intento auditado; en otro caso se reevalúa desde el principio. Lo mismo si la `version` cambia antes de auditar un rechazo (DD-12). Si al leer ya estaba decidido, `DOCUMENT_ALREADY_DECIDED`. Toda transición incrementa `version`.
+- **Decisión:** O-5 y O-6 leen estado y `version`, comprueban existencia, estado y cuerpo en ese orden (D48) y aplican `UPDATE … WHERE id = ? AND version = ?` junto con la auditoría. Si no actualiza ninguna fila, se relee: si el documento ya está decidido, `DECISION_CONFLICT` e intento auditado; en otro caso se reevalúa desde el principio. Lo mismo si la `version` cambia antes de auditar un rechazo (DD-12), sea cual sea el defecto del cuerpo (D74). Excepción (D73): si el estado leído ya no admitía la decisión, se mantiene su `409` y se audita el intento, sin reevaluar. Si al leer ya estaba decidido, `DOCUMENT_ALREADY_DECIDED`. Toda transición incrementa `version`.
 - **Alternativas:** `SELECT … FOR UPDATE` (no distingue la decisión simultánea de la posterior); bloqueo en memoria.
 - **Motivo:** la primera confirmada gana (D27) y la segunda recibe el código de conflicto simultáneo. «Simultáneas» significa que ambas leyeron el documento antes de confirmarse ninguna.
 - **Cubre:** RF-42, RF-46, RF-49, RF-50, RF-52, RF-55, RF-56, RF-58.
 
 ### DD-12 Auditoría atómica y solo de inserción
 
-- **Decisión:** toda transición escribe estado y entrada en la misma transacción, desde una única operación de `persistence`. Un intento rechazado inserta una entrada `ATTEMPT` con el estado actual en su propia transacción, antes de responder; esta bloquea primero la fila del documento (`SELECT … FOR UPDATE`) y, si su `version` ya no es la leída, no inserta y la petición se reevalúa (DD-8, DD-11). El instante de toda entrada se toma con la fila ya bloqueada. Si falla, la respuesta es un error interno y nada cambia. El historial se ordena por (`at`, `seq`). No hay operación que modifique ni borre entradas.
+- **Decisión:** toda transición escribe estado y entrada en la misma transacción, desde una única operación de `persistence`. Un intento rechazado inserta una entrada `ATTEMPT` con el estado actual en su propia transacción, antes de responder; esta bloquea primero la fila del documento (`SELECT … FOR UPDATE`) y, si su `version` ya no es la leída, no inserta y la petición se reevalúa (DD-8, DD-11, con su excepción). El instante de toda entrada se toma con la fila ya bloqueada. Si falla, la respuesta es un error interno y nada cambia. El historial se ordena por (`at`, `seq`). No hay operación que modifique ni borre entradas.
 - **Texto del motivo del revisor:** se recortan los espacios (`strip`) y la longitud se cuenta en puntos de código Unicode. En una decisión aceptada se guarda recortado de espacios. En un intento rechazado se guarda el recibido; si supera 500, sus primeros 500 y la longitud original. Con un cuerpo de más de 16 384 bytes, la entrada del intento rechazado no lleva motivo ni longitud y anota en `data` que se superó el límite (D68). El carácter nulo, que PostgreSQL no admite, se guarda como U+FFFD.
 - **Alternativas:** disparadores en la base de datos; eventos de aplicación asíncronos (pueden perder entradas). Para la longitud, contar unidades UTF-16 (un emoji contaría dos) o grafemas (dependen de la versión de Unicode). Para el carácter nulo, rechazar la petición o suprimirlo (cambia la longitud).
 - **Motivo de la elección:** una sola vía de escritura hace comprobable que no haya estado sin registro ni al revés. El punto de código es una medida estable de «carácter», y sustituir el nulo conserva la longitud sin añadir un rechazo que la especificación no prevé.
@@ -149,7 +149,7 @@ Paquetes bajo `dev.lgc.docflow`:
   - Importes con `BigDecimal`, comparados por valor; redondeo `HALF_UP` a 2 decimales. Cada regla aritmética se ejecuta solo si tiene todos sus operandos; con `lines` vacía faltan las líneas y no se comprueba el subtotal.
   - Línea: `lines[n].amount` es el campo de `LINE_AMOUNT_MISMATCH`. Subtotal: líneas menos descuento contra el impreso. IVA y total: siempre sobre el subtotal impreso.
   - Fecha: se convierte solo si es ISO, lleva el mes en letras, el documento declara el orden día/mes (DD-15) o solo admite una lectura; si, sin nada de eso, admite dos fechas distintas, `AMBIGUOUS_DATE` y `issueDate` a `null`, sin `MISSING_ISSUE_DATE`. Texto que en ninguna lectura admitida es un día existente (p. ej. 31/02/2026): `INVALID_ISSUE_DATE` e `issueDate` a `null`, sin `MISSING_ISSUE_DATE` ni `MISSING_FIELD` por la fecha (D67).
-  - Ausencias: en factura y rectificativa, el código propio o `MISSING_FIELD` por cada campo obligatorio, de cabecera o de línea. Con ticket o desconocido, `NOT_AN_INVOICE` y ningún problema de ausencia. Con `ILLEGIBLE`, ninguno por los campos ilegibles ni por el descuento.
+  - Ausencias: en factura y rectificativa, el código propio o `MISSING_FIELD` por cada campo obligatorio, de cabecera o de línea. `UNSUPPORTED_CURRENCY` solo se juzga con la divisa presente (D70). Con ticket o desconocido, `NOT_AN_INVOICE` y ningún problema de ausencia. Con `ILLEGIBLE`, ninguno por los campos ilegibles ni por el descuento.
 - **Alternativas:** Bean Validation (no expresa bien los cruces ni las supresiones); motor de reglas. Tratar la fecha imposible como ausente o ilegible.
 - **Motivo:** se comprueban contra el golden dataset sin arrancar la aplicación.
 - **Cubre:** RF-10, RF-11, RF-18, RF-19, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-28, RF-29, RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-77, RF-78, RF-79.
@@ -185,10 +185,10 @@ Paquetes bajo `dev.lgc.docflow`:
 
 ### DD-19 Pruebas contra PostgreSQL real
 
-- **Decisión:** tests unitarios sin contexto para `validation` y `extraction`; tests de API e integración con Testcontainers (requieren Docker). El de RF-17 sube antes `clean-21` y exige que el reintento (DD-15) quede con `DUPLICATE_OF` hacia él. Por la API, con los escenarios de DD-15, se prueban el duplicado sin total en sus tres variantes (`POSSIBLE_DUPLICATE_OF` y no `DUPLICATE_OF`), la línea sin cantidad y el descuento a `null`. El de fallo interno (DD-8) hace fallar una sola vez la escritura del resultado (T3) y comprueba la respuesta `INTERNAL_ERROR`, el documento en ERROR_EXTRACCION, `attempts_failed` sin incrementar y la entrada de auditoría (actor «sistema», evento «fallo interno»). Los de reinicio cierran el contexto y abren otro sobre la misma base de datos; los de concurrencia fuerzan el cruce así: en RF-58, una barrera detiene ambas peticiones entre la lectura y la escritura; en RF-72, antes del `INSERT` de T1; en RF-73, la primera se detiene tras buscar duplicados, con el bloqueo consultivo tomado, y el test la libera cuando `pg_locks` muestra a la segunda esperándolo. El de atomicidad hace fallar la inserción de auditoría.
+- **Decisión:** tests unitarios sin contexto para `validation` y `extraction`; tests de API e integración con Testcontainers (requieren Docker). El de RF-17 sube antes `clean-21` y exige que el reintento (DD-15) quede con `DUPLICATE_OF` hacia él. Por la API, con los escenarios de DD-15, se prueban el duplicado sin total en sus tres variantes (`POSSIBLE_DUPLICATE_OF` y no `DUPLICATE_OF`), la línea sin cantidad y el descuento a `null`. El de fallo interno (DD-8) hace fallar una sola vez la escritura del resultado (T3) y comprueba la respuesta `INTERNAL_ERROR`, el documento en ERROR_EXTRACCION, `attempts_failed` sin incrementar y la entrada de auditoría (actor «sistema», evento «fallo interno»). Los de reinicio cierran el contexto y abren otro sobre la misma base de datos; los de concurrencia fuerzan el cruce así: en RF-58, una barrera detiene ambas peticiones entre la lectura y la escritura; cuando la segunda trae un cuerpo no válido (D74), libera primero la válida y la otra solo tras su confirmación; en RF-72, antes del `INSERT` de T1; en RF-73, la primera se detiene tras buscar duplicados, con el bloqueo consultivo tomado, y el test la libera cuando `pg_locks` muestra a la segunda esperándolo. El de atomicidad hace fallar la inserción de auditoría. Los de RF-80 añaden el fallo de T2 en la subida y en el reintento, y el fallo doble (tampoco se registra el paso a ERROR_EXTRACCION): subida idéntica y detalle con `INTERNAL_ERROR`, listados sin el documento y paso a error al reiniciar.
 - **Alternativas:** H2 en tests (no probaría `ON CONFLICT`, bloqueos consultivos ni `jsonb` como en producción); base de datos compartida instalada a mano.
 - **Motivo:** las garantías dependen del motor real.
-- **Cubre:** RF-17, RF-18, RF-38, RF-58, RF-64, RF-65, RF-66, RF-67, RF-71, RF-72, RF-73.
+- **Cubre:** RF-17, RF-18, RF-38, RF-58, RF-64, RF-65, RF-66, RF-67, RF-71, RF-72, RF-73, RF-80.
 
 ## 5. Dependencias nuevas
 
@@ -298,6 +298,7 @@ No se añaden JPA, Bean Validation, Tika, librerías de identificadores, máquin
 | RF-77 | DD-16 |
 | RF-78 | DD-16 |
 | RF-79 | DD-15, DD-16 |
+| RF-80 | DD-6, DD-8, DD-9, DD-19 |
 
 ## 8. Preguntas
 

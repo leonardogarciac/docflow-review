@@ -19,7 +19,7 @@ Contrasta además el modelo formal (`docs/spec/<corte>.model.json`) **contra la 
 
 - transición, respuesta, guarda, efecto, código, condición o regla de decisión del modelo que la prosa no respalde o contradiga;
 - comportamiento de la prosa (requisitos, tablas de estados, contrato, códigos) que falte en el modelo;
-- dominios, `ocurre_en` o variables recortados de forma que oculten un caso posible;
+- dominios, `ocurre_en` o variables recortados de forma que oculten un caso posible; en particular, un estado en `no_ocurre_en` en el que la prosa sí admite el evento;
 - citas `rf` que no formalizan lo que dicen, y `duda` que en realidad ya está resuelta, o elección hecha sin declararla.
 
 `scripts/spec-check.py` solo comprueba que el modelo sea coherente consigo mismo: que pase no prueba que diga lo mismo que la especificación. En una divergencia, cita los dos fragmentos; si no es evidente cuál es el correcto, exige que decida la persona.

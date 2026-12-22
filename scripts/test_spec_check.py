@@ -26,8 +26,8 @@ MODELO = {
         {"id": "CERRADO", "final": True, "rf": RF},
     ],
     "eventos": [
-        {"id": "crear", "ocurre_en": ["INICIO"], "rf": RF},
-        {"id": "cerrar", "ocurre_en": ["ABIERTO", "CERRADO"],
+        {"id": "crear", "ocurre_en": ["INICIO"], "no_ocurre_en": ["ABIERTO", "CERRADO"], "rf": RF},
+        {"id": "cerrar", "ocurre_en": ["ABIERTO", "CERRADO"], "no_ocurre_en": ["INICIO"],
          "variables": {"motivo": ["ausente", "valido", "largo"]}, "rf": RF},
     ],
     "transiciones": [
@@ -117,7 +117,43 @@ class PruebasSpecCheck(unittest.TestCase):
 
     def test_estado_inalcanzable_y_sin_salida(self):
         self.modelo["estados"].append({"id": "SUELTO", "rf": RF})
+        for evento in self.modelo["eventos"]:
+            evento["no_ocurre_en"].append("SUELTO")
         self.espera(1, "SUELTO es inalcanzable", "SUELTO no tiene salida")
+
+    # Cada estado, clasificado por cada evento
+
+    def test_estado_nuevo_sin_clasificar(self):
+        # Alcanzable y con salida: lo único mal es que «cerrar» y «crear» no lo clasifican.
+        self.modelo["estados"].append({"id": "ANULADO", "final": True, "rf": RF})
+        self.modelo["eventos"].append(
+            {"id": "anular", "ocurre_en": ["ABIERTO"], "no_ocurre_en": ["INICIO", "CERRADO", "ANULADO"], "rf": RF})
+        self.modelo["transiciones"].append(
+            {"id": "T-03", "origen": "ABIERTO", "evento": "anular", "destino": "ANULADO", "rf": RF})
+        self.espera(2, "evento crear: estados sin clasificar: ANULADO")
+        self.modelo["eventos"][0]["no_ocurre_en"].append("ANULADO")
+        self.espera(2, "evento cerrar: estados sin clasificar: ANULADO")
+        self.modelo["eventos"][1]["no_ocurre_en"].append("ANULADO")
+        self.espera(0, "COHERENTE")
+
+    def test_estado_en_las_dos_listas(self):
+        self.modelo["eventos"][1]["no_ocurre_en"].append("ABIERTO")
+        self.espera(2, "clasificados más de una vez: ABIERTO")
+
+    def test_estado_repetido_en_una_lista(self):
+        self.modelo["eventos"][0]["no_ocurre_en"].append("CERRADO")
+        self.espera(2, "clasificados más de una vez: CERRADO")
+
+    def test_estado_desconocido_en_cualquiera_de_las_listas(self):
+        for clave in ("ocurre_en", "no_ocurre_en"):
+            with self.subTest(clave=clave):
+                self.modelo = copy.deepcopy(MODELO)
+                self.modelo["eventos"][0][clave].append("NADA")
+                self.espera(2, "estados que no existen: NADA")
+
+    def test_sin_no_ocurre_en_es_modelo_mal_formado(self):
+        del self.modelo["eventos"][1]["no_ocurre_en"]
+        self.espera(2, "faltan las claves no_ocurre_en")
 
     # Códigos y reglas de decisión
 
@@ -226,7 +262,6 @@ class PruebasSpecCheck(unittest.TestCase):
             (lambda m: m["transiciones"][0].update(evento="nada"), "transición T-01: el evento «nada»"),
             (lambda m: m["respuestas"][0].update(evento="nada"), "respuesta E-01: el evento «nada»"),
             (lambda m: m["respuestas"][0].update(estados=["NADA"]), "respuesta E-01: el estado «NADA»"),
-            (lambda m: m["eventos"][0].update(ocurre_en=["INICIO", "NADA"]), "evento crear: el estado «NADA»"),
             (lambda m: m["estados"][0].update(duda="PA-9"), "la duda «PA-9» no está declarada"),
             (lambda m: m["estados"][0].update(rf=["RF-01"], id="INICIO") or m["condiciones"][0].update(cuando="Ver RF-99"),
              "menciona «RF-99»"),
@@ -276,6 +311,53 @@ class PruebasSpecCheck(unittest.TestCase):
         del self.modelo["estados"][1]["rf"]
         self.modelo["exentos"] = [{"elemento": "estados/ABIERTO", "motivo": "Auxiliar"}]
         self.espera(0, "AVISO [PA-1] Algo", "EXENTO [estados/ABIERTO] Auxiliar", "1 exento(s)")
+
+    # Una mutación por cada regla de modelo mal formado (salida 2)
+
+    def test_modelo_mal_formado(self):
+        def evento(m):
+            return m["eventos"][1]
+
+        def tabla(m):
+            return m["reglas_decision"][0]
+
+        casos = [
+            (lambda m: m.update(sobra=[]), "secciones desconocidas sobra"),
+            (lambda m: m.update(estados={}), "estados: no es una lista"),
+            (lambda m: m["estados"].append("X"), "estados[3]: no es un objeto"),
+            (lambda m: m["estados"][0].update(rf="RF-01"), "estados[0].rf: debe ser una lista de textos"),
+            (lambda m: m["estados"][0].update(id=7), "estados[0].id: debe ser un texto"),
+            (lambda m: evento(m).update(variables=[]), "variables: debe ser un objeto variable"),
+            (lambda m: evento(m)["variables"].update(motivo=[]), "variables.motivo: debe ser una lista de valores"),
+            (lambda m: evento(m)["variables"].update(motivo=["a", "a"]), "variables.motivo: debe ser una lista de valores"),
+            (lambda m: m["transiciones"][1].update(guarda={"motivo": []}), "guarda: debe ser un objeto variable"),
+            (lambda m: evento(m).update(ocurre_en="ABIERTO"), "ocurre_en: debe ser una lista de estados"),
+            (lambda m: evento(m).update(no_ocurre_en="INICIO"), "no_ocurre_en: debe ser una lista de estados"),
+            (lambda m: evento(m).update(ocurre_en=[], no_ocurre_en=["INICIO", "ABIERTO", "CERRADO"]),
+             "ocurre_en: está vacía"),
+            (lambda m: m["respuestas"][0].update(estados=[]), "respuestas[0].estados: debe ser una lista no vacía"),
+            (lambda m: m["respuestas"][0].update(codigo=5), "respuestas[0].codigo: debe ser un texto o null"),
+            (lambda m: m["codigos_error"][0].update(codigo=5), "codigos_error[0].codigo: debe ser un texto"),
+            (lambda m: tabla(m).update(dominio={}), "dominio: está vacío"),
+            (lambda m: tabla(m).update(reglas=[]), "reglas: debe ser una lista no vacía"),
+            (lambda m: tabla(m)["reglas"][0].update(cuando=[]), "cuando: debe ser un objeto variable"),
+            (lambda m: tabla(m)["reglas"][0].update(emite="X"), "emite: debe ser una lista"),
+            # Un fallo inesperado del propio comprobador tampoco es «sin fallos».
+            (lambda m: m["transiciones"][0].update(efectos=[{"rf": 5}]), "TypeError"),
+        ]
+        for rompe, fragmento in casos:
+            with self.subTest(fragmento=fragmento):
+                self.modelo = copy.deepcopy(MODELO)
+                rompe(self.modelo)
+                self.espera(2, "no se ha podido comprobar", fragmento)
+
+    def test_raiz_que_no_es_un_objeto(self):
+        self.espera(2, "la raíz no es un objeto", texto="[]")
+
+    def test_uso_incorrecto(self):
+        resultado = subprocess.run([sys.executable, str(CHECKER)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(2, resultado.returncode)
+        self.assertIn("Uso:", resultado.stderr)
 
 
 if __name__ == "__main__":

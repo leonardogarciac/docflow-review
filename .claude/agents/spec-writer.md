@@ -60,10 +60,10 @@ En una ronda de corrección devuelves la lista entera actualizada, no solo lo qu
 
 Junto a `docs/spec/<corte>.md` mantienes `docs/spec/<corte>.model.json`, **derivado de la especificación**: en cada escritura o corrección que cambie comportamiento, actualízalo en la misma respuesta. Lo comprueba `scripts/spec-check.py`, que lanza el bucle; si te pasan su salida, corrige la causa. Usa como referencia de formato un modelo ya existente.
 
-- `estados` (con `inicial` y `final`), `eventos` (con sus `variables` de dominio finito y `ocurre_en`, obligatorio aunque sean todos los estados), `transiciones` (con `guarda` y `efectos`), `respuestas` (eventos sin transición), `codigos_error`, `codigos_problema`, `condiciones` (cuándo se emite cada código) y `reglas_decision` (con su `dominio`).
+- `estados` (con `inicial` y `final`), `eventos` (con sus `variables` de dominio finito y `ocurre_en` y `no_ocurre_en`, obligatorios los dos: entre ambos, cada estado exactamente una vez; al añadir un estado, clasifícalo en todos los eventos), `transiciones` (con `guarda` y `efectos`), `respuestas` (eventos sin transición), `codigos_error`, `codigos_problema`, `condiciones` (cuándo se emite cada código) y `reglas_decision` (con su `dominio`).
 - Cada elemento cita en `rf` los requisitos que formaliza. Si de verdad no formaliza ninguno, consta en `exentos` como `{"elemento": "<sección>/<id>", "motivo": "…"}`; la lista está vacía mientras no haya ninguno. El `<id>` es el `id` del elemento; en los códigos, su `codigo`; en las condiciones, el código que emiten (la segunda del mismo código es `condiciones/<CODIGO>/2`); una regla de una tabla es `reglas_decision/<tabla>/<posición desde 1>`.
 - El modelo no añade ni corrige comportamiento. Si la prosa no determina un caso, o se contradice, no elijas en el modelo: es pregunta abierta. Mientras siga abierta, el elemento lleva `duda` y la sección `dudas` la explica.
-- No recortes un dominio, un `ocurre_en` ni una variable para que el comprobador pase.
+- No recortes un dominio, un `ocurre_en` (pasando estados a `no_ocurre_en`) ni una variable, ni añadas `exentos`, para que el comprobador pase.
 
 ## Modo diseño
 

@@ -21,7 +21,7 @@ import sys
 # que falte sin constar allí es un fallo de trazabilidad.
 FORMAS = {
     "estados": ({"id"}, {"rf", "inicial", "final", "en_cola", "duda"}),
-    "eventos": ({"id", "ocurre_en"}, {"rf", "descripcion", "variables", "duda"}),
+    "eventos": ({"id", "ocurre_en", "no_ocurre_en"}, {"rf", "descripcion", "variables", "duda"}),
     "transiciones": ({"id", "origen", "evento", "destino"},
                      {"rf", "guarda", "actor", "efectos", "duda"}),
     "respuestas": ({"id", "estados", "evento", "http", "codigo"},
@@ -84,6 +84,22 @@ def comprueba_elemento(elemento, forma, donde):
             exige(isinstance(elemento[clave], str), f"{donde}.{clave}: debe ser un texto")
 
 
+def comprueba_particion(evento, estados, donde):
+    """Cada estado, exactamente una vez entre «ocurre_en» y «no_ocurre_en».
+
+    Así un estado nuevo no queda sin comprobar contra un evento ya existente.
+    """
+    for clave in ("ocurre_en", "no_ocurre_en"):
+        exige(es_lista_de_textos(evento[clave]), f"{donde}.{clave}: debe ser una lista de estados")
+    exige(evento["ocurre_en"], f"{donde}.ocurre_en: está vacía")
+    clasificados = evento["ocurre_en"] + evento["no_ocurre_en"]
+    for problema, nombres in (
+            ("estados sin clasificar", estados - set(clasificados)),
+            ("estados clasificados más de una vez", {e for e in clasificados if clasificados.count(e) > 1}),
+            ("estados que no existen", set(clasificados) - estados)):
+        exige(not nombres, f"{donde}: {problema}: {', '.join(sorted(nombres))}")
+
+
 def carga(ruta):
     try:
         with open(ruta, encoding="utf-8") as fichero:
@@ -109,10 +125,10 @@ def carga(ruta):
             if "guarda" in elemento:
                 comprueba_guarda(elemento["guarda"], f"{donde}.guarda")
 
+    estados = {estado["id"] for estado in modelo["estados"]}
     for i, evento in enumerate(modelo["eventos"]):
         comprueba_dominio(evento.get("variables", {}), f"eventos[{i}].variables")
-        exige(es_lista_de_textos(evento["ocurre_en"]) and evento["ocurre_en"],
-              f"eventos[{i}].ocurre_en: debe ser una lista no vacía de estados")
+        comprueba_particion(evento, estados, f"evento {evento['id']}")
     for i, respuesta in enumerate(modelo["respuestas"]):
         exige(es_lista_de_textos(respuesta["estados"]) and respuesta["estados"],
               f"respuestas[{i}].estados: debe ser una lista no vacía")
@@ -237,9 +253,6 @@ def comprueba(modelo, requisitos):
     for id_evento, evento in eventos.items():
         variables = evento.get("variables", {})
         ocurre_en = evento["ocurre_en"]
-        for estado in ocurre_en:
-            if estado not in estados:
-                falla("referencia", f"evento {id_evento}: el estado «{estado}» no existe.")
         for estado in estados:
             definidas = salidas.get((estado, id_evento), [])
             for nombre, _, guarda in definidas:

@@ -1,0 +1,1128 @@
+[
+ {
+  "id": "clean-21",
+  "sha256": "bf51a8b0d97cb421cea5e777adb058e050fc4641cff348ae46f563c20455be2f",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "FA-2026-0142",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Papel térmico 80 mm (caja 50 uds)",
+     "quantity": "4",
+     "unitPrice": "18.50",
+     "amount": "74.00"
+    },
+    {
+     "description": "Tóner negro compatible",
+     "quantity": "2",
+     "unitPrice": "42.90",
+     "amount": "85.80"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "159.80",
+   "taxRate": "21",
+   "taxAmount": "33.56",
+   "total": "193.36"
+  },
+  "printedDate": "16/03/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "clean-10",
+  "sha256": "32bebbd82953e0c18c7c53f4ff2c97a1ccb38812d240d646a04de24efba97fac",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Distribuciones Falsas del Sur S.A.",
+    "taxId": "A41205634"
+   },
+   "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+   },
+   "invoiceNumber": "DS-2026-0318",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Menú de catering corporativo",
+     "quantity": "25",
+     "unitPrice": "11.80",
+     "amount": "295.00"
+    },
+    {
+     "description": "Servicio de camarero (hora)",
+     "quantity": "6",
+     "unitPrice": "22.00",
+     "amount": "132.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "427.00",
+   "taxRate": "10",
+   "taxAmount": "42.70",
+   "total": "469.70"
+  },
+  "printedDate": "21/04/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "clean-4",
+  "sha256": "01a5d1541d4beef0d196fff01aae09fd427b0aef2588a44815109c5fd32bce30",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Papelería Inventada Centro S.L.",
+    "taxId": "B22674857"
+   },
+   "customer": {
+    "name": "Ayuntamiento Ficticio de Villademo",
+    "taxId": "S4900015A"
+   },
+   "invoiceNumber": "PC-2026-0075",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Libro de texto de primaria (pack)",
+     "quantity": "12",
+     "unitPrice": "28.75",
+     "amount": "345.00"
+    },
+    {
+     "description": "Cuaderno de ejercicios",
+     "quantity": "30",
+     "unitPrice": "3.20",
+     "amount": "96.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "441.00",
+   "taxRate": "4",
+   "taxAmount": "17.64",
+   "total": "458.64"
+  },
+  "printedDate": "18/05/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "clean-exempt",
+  "sha256": "3fed53a937edecc6ff26de3dc6c00f78ea50154cff4f34e27378204bc14b3e75",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Academia Ficticia Cantábrico S.L.",
+    "taxId": "B36819423"
+   },
+   "customer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+   },
+   "invoiceNumber": "AC-2026-0031",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Curso de formación reglada (20 h)",
+     "quantity": "1",
+     "unitPrice": "1800.00",
+     "amount": "1800.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1800.00",
+   "taxRate": "0",
+   "taxAmount": "0.00",
+   "total": "1800.00"
+  },
+  "printedDate": "15/06/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "clean-multiline",
+  "sha256": "0ac77c652ffecaa79a2d57895a01717cbb4418993b91993b67a6757e3fb6ea3d",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+   },
+   "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+   },
+   "invoiceNumber": "TL-2026-0210",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Soporte metálico de pared",
+     "quantity": "8",
+     "unitPrice": "14.35",
+     "amount": "114.80"
+    },
+    {
+     "description": "Tornillería inox (bolsa 100)",
+     "quantity": "3",
+     "unitPrice": "6.80",
+     "amount": "20.40"
+    },
+    {
+     "description": "Panel de aluminio 1 m²",
+     "quantity": "2.5",
+     "unitPrice": "37.20",
+     "amount": "93.00"
+    },
+    {
+     "description": "Mano de obra de montaje (hora)",
+     "quantity": "5.5",
+     "unitPrice": "38.00",
+     "amount": "209.00"
+    },
+    {
+     "description": "Transporte",
+     "quantity": "1",
+     "unitPrice": "45.00",
+     "amount": "45.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "482.20",
+   "taxRate": "21",
+   "taxAmount": "101.26",
+   "total": "583.46"
+  },
+  "printedDate": "20/07/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "clean-discount",
+  "sha256": "91f1df938de48e74c74c3eb2b81431ae4536286097208c8db63d4d5c5b58906d",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Consultoría Demo Mediterráneo S.L.",
+    "taxId": "B51730943"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "CM-2026-0058",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Consultoría de procesos (jornada)",
+     "quantity": "10",
+     "unitPrice": "30.00",
+     "amount": "300.00"
+    },
+    {
+     "description": "Informe de diagnóstico",
+     "quantity": "4",
+     "unitPrice": "50.00",
+     "amount": "200.00"
+    }
+   ],
+   "discountAmount": "50.00",
+   "subtotal": "450.00",
+   "taxRate": "21",
+   "taxAmount": "94.50",
+   "total": "544.50"
+  },
+  "printedDate": "24/08/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "rounding",
+  "sha256": "c8d277f3d3cfd25de939455543698c1d14310f1ef3cb4a74740362d4cc37d2eb",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+   },
+   "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+   },
+   "invoiceNumber": "IM-2026-0127",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Cable de red a granel (m)",
+     "quantity": "2.5",
+     "unitPrice": "3.35",
+     "amount": "8.38"
+    },
+    {
+     "description": "Conector RJ45 suelto",
+     "quantity": "7",
+     "unitPrice": "0.145",
+     "amount": "1.02"
+    },
+    {
+     "description": "Switch de 8 puertos",
+     "quantity": "1",
+     "unitPrice": "141.10",
+     "amount": "141.10"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "150.50",
+   "taxRate": "21",
+   "taxAmount": "31.61",
+   "total": "182.11"
+  },
+  "printedDate": "14/09/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "total-mismatch",
+  "sha256": "656cdeb58a12af030b97e8fa22b3921116db3fe39779f4c38c71f21b2c2a93f1",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": "B33586017"
+   },
+   "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+   },
+   "invoiceNumber": "SA-2026-0412",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Mantenimiento de equipos (hora)",
+     "quantity": "10",
+     "unitPrice": "45.00",
+     "amount": "450.00"
+    },
+    {
+     "description": "Revisión de instalaciones",
+     "quantity": "1",
+     "unitPrice": "550.00",
+     "amount": "550.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1000.00",
+   "taxRate": "21",
+   "taxAmount": "210.00",
+   "total": "1120.00"
+  },
+  "printedDate": "19/10/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "tax-mismatch",
+  "sha256": "a5a62d7cdbbbe93ab2fbc7a139fc15663cb7a80b4c9e5b6f7424da08c01cdff7",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Distribuciones Falsas del Sur S.A.",
+    "taxId": "A41205634"
+   },
+   "customer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+   },
+   "invoiceNumber": "DS-2026-0355",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Palé de producto embalado",
+     "quantity": "2",
+     "unitPrice": "500.00",
+     "amount": "1000.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1000.00",
+   "taxRate": "21",
+   "taxAmount": "201.00",
+   "total": "1201.00"
+  },
+  "printedDate": "26/10/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "missing-tax-id",
+  "sha256": "33cea60a636588cf0b600e9fc118c5475deb220a92b602208d798c7b3f6b5311",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Papelería Inventada Centro S.L.",
+    "taxId": null
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "PC-2026-0088",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Resma de papel A4 (caja 5)",
+     "quantity": "6",
+     "unitPrice": "23.40",
+     "amount": "140.40"
+    },
+    {
+     "description": "Archivador de palanca",
+     "quantity": "20",
+     "unitPrice": "2.15",
+     "amount": "43.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "183.40",
+   "taxRate": "21",
+   "taxAmount": "38.51",
+   "total": "221.91"
+  },
+  "printedDate": "25/05/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "missing-invoice-number",
+  "sha256": "eae04d05d680db04da922368ac4dbe2c4354f0db56f50944f984fe80cebd4560",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Consultoría Demo Mediterráneo S.L.",
+    "taxId": "B51730943"
+   },
+   "customer": {
+    "name": "Ayuntamiento Ficticio de Villademo",
+    "taxId": "S4900015A"
+   },
+   "invoiceNumber": null,
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Asesoría mensual",
+     "quantity": "1",
+     "unitPrice": "950.00",
+     "amount": "950.00"
+    },
+    {
+     "description": "Informe trimestral",
+     "quantity": "1",
+     "unitPrice": "300.00",
+     "amount": "300.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1250.00",
+   "taxRate": "21",
+   "taxAmount": "262.50",
+   "total": "1512.50"
+  },
+  "printedDate": "22/06/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "missing-date",
+  "sha256": "129ec82f1751592e5b1c89d7299398f4dfed4a4d7d6ac1f85d88f8563c59ca0f",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": "B33586017"
+   },
+   "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+   },
+   "invoiceNumber": "SA-2026-0433",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Limpieza de oficinas (mes)",
+     "quantity": "1",
+     "unitPrice": "720.00",
+     "amount": "720.00"
+    },
+    {
+     "description": "Material de limpieza",
+     "quantity": "1",
+     "unitPrice": "85.50",
+     "amount": "85.50"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "805.50",
+   "taxRate": "21",
+   "taxAmount": "169.16",
+   "total": "974.66"
+  },
+  "printedDate": null,
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "ambiguous-date",
+  "sha256": "eacd678cb4e041723e7d2725b6b1780c53b9a377d5aa6ed05473b52c56fb47a4",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Talleres Imaginarios Levante S.A.",
+    "taxId": "A39027180"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "TL-2026-0245",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Reparación de maquinaria",
+     "quantity": "1",
+     "unitPrice": "380.00",
+     "amount": "380.00"
+    },
+    {
+     "description": "Piezas de repuesto",
+     "quantity": "3",
+     "unitPrice": "64.90",
+     "amount": "194.70"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "574.70",
+   "taxRate": "21",
+   "taxAmount": "120.69",
+   "total": "695.39"
+  },
+  "printedDate": "03/04/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "future-date",
+  "sha256": "0e5d9a6fed65c0920c432ecebfd3548e378d5ea2e63ccf126367ce1624ebd39a",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+   },
+   "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": "B44378263"
+   },
+   "invoiceNumber": "IM-2027-0001",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Soporte técnico anual",
+     "quantity": "1",
+     "unitPrice": "1200.00",
+     "amount": "1200.00"
+    },
+    {
+     "description": "Alta de usuario",
+     "quantity": "4",
+     "unitPrice": "15.00",
+     "amount": "60.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1260.00",
+   "taxRate": "21",
+   "taxAmount": "264.60",
+   "total": "1524.60"
+  },
+  "printedDate": "15/02/2027",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "credit-note",
+  "sha256": "b6b3b002e4c09c87753b38a563da4f5c76359ea3077465925ef311cbe888aebd",
+  "extraction": {
+   "documentType": "CREDIT_NOTE",
+   "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "RF-2026-0004",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Devolución: tóner negro compatible",
+     "quantity": "-2",
+     "unitPrice": "42.90",
+     "amount": "-85.80"
+    },
+    {
+     "description": "Devolución: papel térmico 80 mm",
+     "quantity": "-1",
+     "unitPrice": "18.50",
+     "amount": "-18.50"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "-104.30",
+   "taxRate": "21",
+   "taxAmount": "-21.90",
+   "total": "-126.20"
+  },
+  "printedDate": "27/04/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "duplicate-exact",
+  "sha256": "2545288ef9736038d7882a7f9f504366bb2c5688e27d2e2efcba0771c6ca763f",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "FA-2026-0142",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Papel térmico 80 mm (caja 50 uds)",
+     "quantity": "4",
+     "unitPrice": "18.50",
+     "amount": "74.00"
+    },
+    {
+     "description": "Tóner negro compatible",
+     "quantity": "2",
+     "unitPrice": "42.90",
+     "amount": "85.80"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "159.80",
+   "taxRate": "21",
+   "taxAmount": "33.56",
+   "total": "193.36"
+  },
+  "printedDate": "16/03/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "duplicate-conflict",
+  "sha256": "33404de8090ccee22dbd0848cf8a84ea9671f36ad9983f8b4a811ca91fc541f3",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "FA-2026-0142",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Papel térmico 80 mm (caja 50 uds)",
+     "quantity": "5",
+     "unitPrice": "18.50",
+     "amount": "92.50"
+    },
+    {
+     "description": "Tóner negro compatible",
+     "quantity": "2",
+     "unitPrice": "42.90",
+     "amount": "85.80"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "178.30",
+   "taxRate": "21",
+   "taxAmount": "37.44",
+   "total": "215.74"
+  },
+  "printedDate": "16/03/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "illegible",
+  "sha256": "14ac1cbef3cb78f4b9f0e13d1d61f048d4fdb7cb0e1a5e0b4b06fc69f02fe170",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Servicios Sintéticos Atlántico S.L.",
+    "taxId": null
+   },
+   "customer": {
+    "name": "Clínica Veterinaria Simulada S.L.",
+    "taxId": null
+   },
+   "invoiceNumber": null,
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Cartucho de impresora láser",
+     "quantity": "2",
+     "unitPrice": "24.00",
+     "amount": "48.00"
+    }
+   ],
+   "discountAmount": null,
+   "subtotal": null,
+   "taxRate": "21",
+   "taxAmount": null,
+   "total": null
+  },
+  "printedDate": "░░/1?/2░2░",
+  "dateOrder": null,
+  "illegibleFields": [
+   "issuer.taxId",
+   "customer.taxId",
+   "invoiceNumber",
+   "issueDate",
+   "subtotal",
+   "taxAmount",
+   "total"
+  ],
+  "illegible": true,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "receipt",
+  "sha256": "e51c5d5179513a49707a1e0d933584cd1a5db85a7878631e181066c8b3043086",
+  "extraction": {
+   "documentType": "RECEIPT",
+   "issuer": {
+    "name": "SUPERMERCADO DEMO LEVANTE S.L.",
+    "taxId": "B27503986"
+   },
+   "customer": {
+    "name": null,
+    "taxId": null
+   },
+   "invoiceNumber": null,
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Pan de barra",
+     "quantity": "2",
+     "unitPrice": "0.85",
+     "amount": "1.70"
+    },
+    {
+     "description": "Leche entera 1 l",
+     "quantity": "6",
+     "unitPrice": "0.95",
+     "amount": "5.70"
+    },
+    {
+     "description": "Manzanas golden",
+     "quantity": "1.2",
+     "unitPrice": "2.50",
+     "amount": "3.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": null,
+   "taxRate": null,
+   "taxAmount": null,
+   "total": "10.40"
+  },
+  "printedDate": "14/12/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "foreign-currency",
+  "sha256": "58deb151f0e23321fe67881d6003473a31784fdfc426958d4f756edaba0a077c",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Informática Ejemplo Meseta S.L.",
+    "taxId": "B60452190"
+   },
+   "customer": {
+    "name": "Construcciones Muestra Ebro S.A.",
+    "taxId": "A52887106"
+   },
+   "invoiceNumber": "IM-2026-0161",
+   "issueDate": null,
+   "currency": "USD",
+   "lines": [
+    {
+     "description": "Licencia de software (anual)",
+     "quantity": "3",
+     "unitPrice": "450.00",
+     "amount": "1350.00"
+    },
+    {
+     "description": "Soporte premium",
+     "quantity": "1",
+     "unitPrice": "120.00",
+     "amount": "120.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "1470.00",
+   "taxRate": "21",
+   "taxAmount": "308.70",
+   "total": "1778.70"
+  },
+  "printedDate": "17/11/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "partial",
+  "sha256": "7c96978a324b4bfa1b8bf977c705452667d92c68956529de56f008d5897df1fb",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": null,
+    "taxId": "B00000018"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-PARCIAL-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": null,
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "impossible-date",
+  "sha256": "67e1efca3abce274b55a146a7a7ae002a194ed5342d535b9177b4ed6f9a366a7",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Fecha S.L.",
+    "taxId": "B00000026"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-FECHA-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "31/02/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "total-failure",
+  "sha256": "66edc2df8b575b3d5ff2f8ea4b8a8c5833bc3d54f5fa5256160a3b706ad330ca",
+  "failure": "Fallo total de extracción simulado.",
+  "failFirstAttempt": false,
+  "illegible": false
+ },
+ {
+  "id": "retry-after-failure",
+  "sha256": "92d6364306b14990a0f6ae109d0919ee7a811c92168c3c7cc7bed78ca1d9ee31",
+  "failure": "Fallo simulado del primer intento.",
+  "failFirstAttempt": true,
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Suministros Ficticios Norte S.L.",
+    "taxId": "B28401560"
+   },
+   "customer": {
+    "name": "Hostelería Prueba Ribera S.L.",
+    "taxId": "B46192373"
+   },
+   "invoiceNumber": "FA-2026-0142",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Papel térmico 80 mm (caja 50 uds)",
+     "quantity": "4",
+     "unitPrice": "18.50",
+     "amount": "74.00"
+    },
+    {
+     "description": "Tóner negro compatible",
+     "quantity": "2",
+     "unitPrice": "42.90",
+     "amount": "85.80"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "159.80",
+   "taxRate": "21",
+   "taxAmount": "33.56",
+   "total": "193.36"
+  },
+  "printedDate": "16/03/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false
+ },
+ {
+  "id": "subtotal-mismatch",
+  "sha256": "48818757a8fcb8303fa1e75ff8bdae2d9f5f04573940a7265971b2f1e3a3e7fe",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Subtotal S.L.",
+    "taxId": "B00000034"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-SUB-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "90.00",
+   "taxRate": "21",
+   "taxAmount": "18.90",
+   "total": "108.90"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "line-amount-mismatch",
+  "sha256": "73f5177258f2e005186bdfc6897a850da68ac96d5eb918d0187fd4e2dc096365",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Linea S.L.",
+    "taxId": "B00000042"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-LIN-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "2",
+     "unitPrice": "40.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "line-without-quantity",
+  "sha256": "a89a05994093842cbe6a5bd33c42879c793100b9ea2065a3e23c8d52770c05aa",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Cantidad S.L.",
+    "taxId": "B00000059"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-CANT-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": null,
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "null-discount",
+  "sha256": "391029742124b1f5296e38dfe04d2eba32bd7d18e87664d8a67d6a90424e165f",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Descuento S.L.",
+    "taxId": "B00000067"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-DTO-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": null,
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ }
+]

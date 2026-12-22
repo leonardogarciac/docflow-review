@@ -1,11 +1,13 @@
 # DocFlow Review
 
-Aplicación Spring Boot (Java 25, Maven) para la revisión de documentos. Por ahora es solo el esqueleto inicial: expone `GET /health` y no incluye base de datos, seguridad ni lógica de negocio.
+Aplicación Spring Boot (Java 25, Maven) para la revisión de documentos. Expone `GET /health` y la subida de documentos (`POST /documents`) con extracción simulada y validaciones, sobre PostgreSQL. La cola, el detalle, las decisiones, los duplicados y el reintento de extracción aún no existen; tampoco hay autenticación.
 
 ## Requisitos
 
 - JDK 25 (no basta el JRE: hace falta `javac`)
 - No hace falta instalar Maven: se usa el wrapper `./mvnw`
+- Docker: lo usan los tests de integración (Testcontainers)
+- Un PostgreSQL para arrancar la aplicación
 
 ### Fijar Java 25 solo para este proyecto (Linux)
 
@@ -48,13 +50,25 @@ DocFlow Review requiere Java 25. Fija JAVA_HOME a un JDK 25 (...) y vuelve a eje
 
 ## Arrancar la aplicación
 
+La aplicación necesita un PostgreSQL; las tablas las crea Flyway al arrancar. Por ejemplo, para desarrollo local:
+
 ```bash
+docker run -d --name docflow-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=docflow -e POSTGRES_USER=docflow -e POSTGRES_PASSWORD=docflow postgres:17
+
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/docflow
+export SPRING_DATASOURCE_USERNAME=docflow
+export SPRING_DATASOURCE_PASSWORD=docflow
 ./mvnw spring-boot:run
 ```
+
+Solo se admite una instancia contra la misma base de datos.
 
 Comprobación (puerto 8080 por defecto):
 
 ```bash
 curl http://localhost:8080/health
 # {"status":"UP"}
+
+curl -F file=@src/test/resources/scenarios/total-mismatch.pdf http://localhost:8080/documents
 ```

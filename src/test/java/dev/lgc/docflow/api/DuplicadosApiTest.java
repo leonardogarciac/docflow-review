@@ -189,6 +189,16 @@ class DuplicadosApiTest extends ApiTestBase {
 		assertThat(enlaces(doc)).noneMatch(e -> e.contains("DUPLICATE"));
 	}
 
+	/** RF-39 ({@code RD-duplicados}): sin número de factura no hay coincidencia de número. */
+	@Test
+	void sinNumeroDeFacturaNoSeMarcaComoDuplicado() {
+		subirFactura("B28401560", null, "121.00");
+
+		var doc = subirFactura("B28401560", null, "121.00");
+
+		assertThat(enlaces(doc)).containsExactly("MISSING_INVOICE_NUMBER");
+	}
+
 	/** RF-39 (D15). Los estados sin operación propia todavía se fuerzan en la base de datos. */
 	@ParameterizedTest
 	@CsvSource({ "LISTO_PARA_REVISAR, true", "NECESITA_REVISION, true", "APROBADO, true", "RECHAZADO, false",

@@ -1,5 +1,6 @@
 package dev.lgc.docflow.api;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -107,6 +108,17 @@ class ExtraccionApiTest extends ApiTestBase {
 		assertThat(respuesta.estado()).isEqualTo(201);
 		assertThat(respuesta.cuerpo().path("status").asString()).isEqualTo("ERROR_EXTRACCION");
 		assertThat(this.jdbc.sql("SELECT attempts_failed FROM document").query(Integer.class).single()).isOne();
+	}
+
+	/** RF-25 (D39): «hoy» es el de la zona configurada, no el de UTC. */
+	@Test
+	void elDiaActualEsElDeLaZonaConfigurada() {
+		// En Madrid ya es 15/02/2027, la fecha de emisión del escenario; en UTC, todavía el 14.
+		ahora = Instant.parse("2027-02-14T23:30:00Z");
+
+		var doc = subir(Ficheros.escenario("future-date")).cuerpo();
+
+		assertThat(codigos(doc.path("issues"))).doesNotContain("FUTURE_DATE");
 	}
 
 }

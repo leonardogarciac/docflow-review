@@ -11,6 +11,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,13 +42,33 @@ public abstract class ApiTestBase {
 
 	private static final String LIMITE = "----docflow";
 
+	private static final Instant REFERENCIA = Instant.parse("2026-12-20T12:00:00Z");
+
+	/** El instante que ve la aplicación; vuelve a la referencia antes y después de cada test. */
+	protected static volatile Instant ahora = REFERENCIA;
+
 	@TestConfiguration(proxyBeanMethods = false)
 	static class RelojFijo {
 
 		@Bean
 		@Primary
 		Clock relojDePrueba() {
-			return Clock.fixed(Instant.parse("2026-12-20T12:00:00Z"), ZoneOffset.UTC);
+			return new Clock() {
+				@Override
+				public Instant instant() {
+					return ahora;
+				}
+
+				@Override
+				public ZoneId getZone() {
+					return ZoneOffset.UTC;
+				}
+
+				@Override
+				public Clock withZone(ZoneId zona) {
+					return Clock.fixed(ahora, zona);
+				}
+			};
 		}
 
 	}
@@ -66,6 +87,7 @@ public abstract class ApiTestBase {
 	@BeforeEach
 	@AfterEach
 	void limpiar() {
+		ahora = REFERENCIA;
 		this.jdbc.sql("DROP FUNCTION IF EXISTS fallo_provocado() CASCADE").update();
 		this.jdbc.sql("DROP SEQUENCE IF EXISTS fallos_provocados").update();
 		if (this.jdbc.sql("SELECT to_regclass('document') IS NOT NULL").query(Boolean.class).single()) {

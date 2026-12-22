@@ -57,6 +57,34 @@ class ValidatorTest {
 		assertThat(codigos(result)).isEqualTo(codigo == null ? List.of() : List.of(codigo));
 	}
 
+	/** RF-18, RF-78: cada ausencia obligatoria da su problema, y solo ese. */
+	@ParameterizedTest
+	@CsvSource({ "issuer.taxId, MISSING_ISSUER_TAX_ID", "issuer.name, MISSING_FIELD",
+			"invoiceNumber, MISSING_INVOICE_NUMBER", "currency, MISSING_FIELD", "lines, MISSING_FIELD",
+			"discountAmount, MISSING_FIELD", "subtotal, MISSING_FIELD", "taxRate, MISSING_FIELD",
+			"taxAmount, MISSING_FIELD", "total, MISSING_FIELD", "lines[0].quantity, MISSING_FIELD",
+			"lines[0].unitPrice, MISSING_FIELD", "lines[0].amount, MISSING_FIELD" })
+	void cadaCampoObligatorioAusenteSeSenala(String campo, String codigo) {
+		var issue = codigo.equals("MISSING_FIELD") ? new Issue(codigo, campo) : new Issue(codigo);
+
+		assertThat(valida(facturaSin(campo)).issues()).containsExactly(issue);
+	}
+
+	private static Extraction facturaSin(String campo) {
+		var linea = new Extraction.Line("x", sin(campo, "lines[0].quantity", "1"),
+				sin(campo, "lines[0].unitPrice", "100.00"), sin(campo, "lines[0].amount", "100.00"));
+		return new Extraction(DocumentType.INVOICE,
+				new Extraction.Party(sin(campo, "issuer.name", "Emisor"), sin(campo, "issuer.taxId", "B28401560")),
+				new Extraction.Party(null, null), sin(campo, "invoiceNumber", "F-1"), null,
+				sin(campo, "currency", "EUR"), campo.equals("lines") ? List.of() : List.of(linea),
+				sin(campo, "discountAmount", "0.00"), sin(campo, "subtotal", "100.00"), sin(campo, "taxRate", "21"),
+				sin(campo, "taxAmount", "21.00"), sin(campo, "total", "121.00"));
+	}
+
+	private static String sin(String ausente, String campo, String valor) {
+		return campo.equals(ausente) ? null : valor;
+	}
+
 	/** RF-25 (D19). */
 	@Test
 	void esFuturaSoloSiEsPosteriorAHoy() {

@@ -11,8 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Persistencia, fallos internos y reinicios contra PostgreSQL real. */
 class PersistenciaYFallosTest extends ApiTestBase {
@@ -31,6 +33,15 @@ class PersistenciaYFallosTest extends ApiTestBase {
 		return this.jdbc.sql("SELECT " + nombre + "::text FROM document")
 			.query((rs, n) -> "" + rs.getString(1))
 			.single();
+	}
+
+	/** Un dato de la última entrada de auditoría, o {@code null} si no lo lleva. */
+	private String dato(String clave) {
+		return this.jdbc.sql("SELECT data ->> ? FROM audit_entry ORDER BY seq DESC LIMIT 1")
+			.param(clave)
+			.query((rs, n) -> java.util.Optional.ofNullable(rs.getString(1)))
+			.single()
+			.orElse(null);
 	}
 
 	private void comprobarPasoAErrorSinContarIntento(String desde, String evento) {
@@ -52,6 +63,8 @@ class PersistenciaYFallosTest extends ApiTestBase {
 
 		esError(respuesta, 500, "INTERNAL_ERROR");
 		comprobarPasoAErrorSinContarIntento("EXTRAYENDO", "fallo interno");
+		assertThat(dato("attempt")).isEqualTo("1");
+		assertThat(dato("cause")).isNotBlank();
 		assertThat(columna("extraction")).isEqualTo("null");
 		assertThat(this.jdbc.sql("SELECT count(*) FROM document_issue").query(Long.class).single()).isZero();
 	}
@@ -64,6 +77,7 @@ class PersistenciaYFallosTest extends ApiTestBase {
 		esError(subir(Ficheros.pdf("fallo en T2")), 500, "INTERNAL_ERROR");
 
 		comprobarPasoAErrorSinContarIntento("RECIBIDO", "fallo interno");
+		assertThat(dato("attempt")).isNull();
 	}
 
 	/** RF-06, RF-68, RF-71, RF-80 (D75): fallo doble. */
@@ -103,6 +117,18 @@ class PersistenciaYFallosTest extends ApiTestBase {
 		reiniciar();
 
 		comprobarPasoAErrorSinContarIntento(estado, "reinicio");
+		assertThat(dato("cause")).isNotBlank();
+		assertThat(dato("attempt")).isEqualTo(estado.equals("EXTRAYENDO") ? "1" : null);
+	}
+
+	/** DD-12: la auditoría es de solo inserción; borrar el documento no se la puede llevar. */
+	@Test
+	void unDocumentoConAuditoriaNoSePuedeBorrar() {
+		subir(Ficheros.pdf("con auditoría"));
+
+		assertThatThrownBy(() -> this.jdbc.sql("DELETE FROM document").update())
+			.isInstanceOf(DataIntegrityViolationException.class);
+		assertThat(documentos()).isOne();
 	}
 
 	/** RF-65, RF-66, RF-67. */

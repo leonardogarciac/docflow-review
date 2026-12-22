@@ -36,7 +36,7 @@ CREATE TABLE document_issue (
 -- Solo de inserción: la aplicación no modifica ni borra entradas.
 CREATE TABLE audit_entry (
     seq         bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    document_id uuid        NOT NULL REFERENCES document (id) ON DELETE CASCADE,
+    document_id uuid        NOT NULL REFERENCES document (id),
     type        text        NOT NULL CHECK (type IN ('TRANSITION', 'ATTEMPT')),
     at          timestamptz NOT NULL,
     actor       text        NOT NULL CHECK (actor IN ('CLIENTE', 'REVISOR', 'SISTEMA')),

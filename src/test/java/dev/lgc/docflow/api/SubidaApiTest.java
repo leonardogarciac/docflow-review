@@ -241,6 +241,9 @@ class SubidaApiTest extends ApiTestBase {
 					&& System.nanoTime() < limite) {
 				Thread.sleep(20);
 			}
+			assertThat(this.jdbc.sql("SELECT count(*) FROM pg_locks WHERE NOT granted").query(Long.class).single())
+				.as("las cinco subidas esperando a la vez")
+				.isEqualTo(5);
 			cerrojo.commit();
 
 			var respuestas = new ArrayList<Respuesta>();

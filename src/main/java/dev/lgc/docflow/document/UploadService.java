@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -99,7 +100,7 @@ public class UploadService {
 		finally {
 			// Fallo interno sin reinicio (D71): T-14 o T-15, sin contar intento.
 			if (!done) {
-				recordInternalFailure(id, status, version);
+				recordInternalFailure(id, status, version, attempt);
 			}
 		}
 	}
@@ -132,10 +133,16 @@ public class UploadService {
 		};
 	}
 
-	private void recordInternalFailure(UUID id, DocumentStatus status, int version) {
+	private void recordInternalFailure(UUID id, DocumentStatus status, int version, int attempt) {
+		var data = new LinkedHashMap<String, Object>();
+		data.put("cause", "Fallo interno durante la extracción.");
+		// Solo hay intento iniciado si se llegó a EXTRAYENDO (T-14 sí, T-15 no).
+		if (status == DocumentStatus.EXTRAYENDO) {
+			data.put("attempt", attempt);
+		}
 		try {
 			this.repository.apply(Transition.of(id, status, version, DocumentStatus.ERROR_EXTRACCION,
-					"fallo interno", Map.of("cause", "Fallo interno durante la extracción.")));
+					"fallo interno", data));
 		}
 		catch (RuntimeException e) {
 			log.error("No se pudo pasar el documento {} a ERROR_EXTRACCION; lo hará el siguiente arranque", id, e);

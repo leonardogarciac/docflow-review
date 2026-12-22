@@ -27,24 +27,24 @@
     {"id": "arranque_tras_reinicio", "descripcion": "El sistema arranca con el documento ya guardado",
      "ocurre_en": ["RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
      "rf": ["RF-65", "RF-71"]},
-    {"id": "fallo_interno", "descripcion": "Fallo interno sin reinicio al atender una petición sobre el documento",
+    {"id": "fallo_interno", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "Fallo interno sin reinicio al atender una petición sobre el documento",
      "variables": {"registro_del_paso": ["posible", "imposible"]},
      "rf": ["RF-68", "RF-80"]},
-    {"id": "reintento", "descripcion": "O-7, solicitud de reintento de extracción",
+    {"id": "reintento", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "O-7, solicitud de reintento de extracción",
      "variables": {"fallos_completados": ["0", "1", "2", "3"]},
      "rf": ["RF-16", "RF-70"]},
-    {"id": "aprobar", "descripcion": "O-5",
+    {"id": "aprobar", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "O-5",
      "variables": {
        "cuerpo": ["sin_motivo", "motivo_valido", "motivo_largo", "no_interpretable", "excede_16384"],
        "concurrencia": ["sola_o_primera", "segunda_simultanea"]},
      "rf": ["RF-49", "RF-50", "RF-51", "RF-54", "RF-58"]},
-    {"id": "rechazar", "descripcion": "O-6",
+    {"id": "rechazar", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "O-6",
      "variables": {
        "cuerpo": ["sin_motivo", "motivo_valido", "motivo_largo", "no_interpretable", "excede_16384"],
        "concurrencia": ["sola_o_primera", "segunda_simultanea"]},
      "rf": ["RF-52", "RF-53", "RF-54", "RF-58"]},
-    {"id": "consultar_detalle", "descripcion": "O-2", "variables": {"paso_a_error_sin_registrar": ["no", "si"]}, "rf": ["RF-47", "RF-48", "RF-80"]},
-    {"id": "descargar_fichero", "descripcion": "O-8", "rf": ["RF-69"]}
+    {"id": "consultar_detalle", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "O-2", "variables": {"paso_a_error_sin_registrar": ["no", "si"]}, "rf": ["RF-47", "RF-48", "RF-80"]},
+    {"id": "descargar_fichero", "ocurre_en": ["NO_EXISTE", "RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"], "descripcion": "O-8", "rf": ["RF-69"]}
   ],
 
   "transiciones": [
@@ -357,5 +357,7 @@
      ]}
   ],
 
-  "dudas": []
+  "dudas": [],
+
+  "exentos": []
 }

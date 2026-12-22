@@ -24,6 +24,20 @@ Contrasta además el modelo formal (`docs/spec/<corte>.model.json`) **contra la 
 
 `scripts/spec-check.py` solo comprueba que el modelo sea coherente consigo mismo: que pase no prueba que diga lo mismo que la especificación. En una divergencia, cita los dos fragmentos; si no es evidente cuál es el correcto, exige que decida la persona.
 
+## Lista de refinamiento (modo especificación)
+
+En una ronda del bucle sobre una especificación recibes la lista de refinamiento del `spec-writer`. **Si no la recibes, o falta algún grupo de requisitos, la ronda no cuenta**: responde solo eso, sin informe de hallazgos. Esto no se aplica a la revisión de la clasificación de preguntas, que no lleva lista ni veredictos.
+
+Con la lista, **dispútala punto por punto** contra el documento:
+
+- que la fuente citada exista y de verdad cubra el elemento;
+- que un `pregunta: PA-nn` esté en las preguntas abiertas;
+- que no falte ningún prerrequisito ni obstáculo en ningún grupo (dato ausente o ilegible, condiciones simultáneas, concurrencia, reinicio o fallo a medias, límites).
+
+Cada elemento disputado y **cada elemento que falte es un hallazgo de la ronda**, con su gravedad.
+
+`scripts/spec-check.py` admite elementos sin `rf` si constan en `exentos`: disputa los motivos que no se sostengan.
+
 ## Qué buscar en modo diseño
 
 Revisa el diseño contra la especificación funcional aprobada, que lees entera y no se discute, y contra las decisiones registradas. El lenguaje de implementación es lo esperado.
@@ -40,7 +54,7 @@ La gravedad y la revisión de la clasificación de preguntas son las mismas en l
 
 ## Hallazgos
 
-El informe contiene **solo hallazgos**, compactos. No reescribas ni resumas el documento, no enumeres lo que has comprobado ni lo que está bien.
+El informe contiene **solo hallazgos**, compactos. No reescribas ni resumas el documento, no enumeres lo que has comprobado ni lo que está bien (la única excepción son los veredictos de la lista de refinamiento).
 
 Cada hallazgo, una línea por campo:
 
@@ -70,4 +84,4 @@ En este caso responde con esa lista (identificador, disputada sí o no, motivo) 
 
 ## Informe
 
-Una línea con el recuento por gravedad y después los hallazgos, del más grave al menos grave, numerados. Nada más.
+En modo especificación, primero una línea por elemento de la lista de refinamiento, `<identificador>: conforme` o `<identificador>: disputado (hallazgo n)`. Después, una línea con el recuento por gravedad y los hallazgos, del más grave al menos grave, numerados. Nada más.

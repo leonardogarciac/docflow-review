@@ -54,17 +54,17 @@ Superar el presupuesto no se resuelve en silencio: trae el estado y **decide Leo
 
 ## a. Escribir
 
-Lanza el subagente `spec-writer` para producir o actualizar el documento. En modo especificación hace antes el refinamiento sistemático y mantiene el modelo formal; comprueba que su respuesta trae ambas cosas.
+Lanza el subagente `spec-writer` para producir o actualizar el documento. En modo especificación hace antes el refinamiento sistemático y mantiene el modelo formal; comprueba que su respuesta trae la **lista de refinamiento completa** (una línea por prerrequisito y obstáculo, con su estado, para todos los grupos) y el modelo. Si la lista falta o está incompleta, pídesela antes de seguir: **sin lista, la ronda no cuenta** como revisión y el documento no puede declararse listo. En modo especificación, **toda** invocación posterior del `spec-writer` (pasos c, d y e) incluye la última lista completa.
 
 ## b. Revisar
 
-Lanza el subagente `spec-reviewer` sobre el resultado, uno nuevo en cada ronda para que no arrastre sus juicios anteriores. Indícale el modo, las rutas, el enunciado y las decisiones.
+Lanza el subagente `spec-reviewer` sobre el resultado, uno nuevo en cada ronda para que no arrastre sus juicios anteriores. Indícale el modo, las rutas, el enunciado y las decisiones y, en modo especificación, pásale **íntegra y sin editar** la lista de refinamiento. Su respuesta debe dar un veredicto por cada elemento; si no lo hace, la ronda no cuenta.
 
-Anota en cada ronda: líneas del documento (`wc -l`), número de requisitos y de preguntas abiertas, hallazgos por gravedad y zona (sección o requisito) de cada uno.
+Anota en cada ronda: líneas del documento (`wc -l`), número de requisitos y de preguntas abiertas, hallazgos por gravedad y zona (sección o requisito) de cada uno y, en modo especificación, elementos de la lista de refinamiento y cuántos se disputaron.
 
 ## c. Corregir
 
-Si hay hallazgos **bloqueantes** o **preocupaciones**, devuelve el informe íntegro al `spec-writer` para corregir y repite desde b. Los **detalles** no provocan otra ronda: corrígelos solo si ya hay una corrección en marcha, o inclúyelos en la PR.
+Si hay hallazgos **bloqueantes** o **preocupaciones**, devuelve el informe íntegro al `spec-writer`, con la lista de refinamiento anterior, para corregir y repite desde b. Los **detalles** no provocan otra ronda: corrígelos solo si ya hay una corrección en marcha, o inclúyelos en la PR.
 
 Límites:
 
@@ -106,9 +106,9 @@ scripts/spec-readiness.sh diseño docs/design/<corte>.md docs/spec/<especificaci
 
 En modo especificación ejecuta **los dos** siempre, aunque falle el primero.
 
-Si alguno falla, **no puedes declarar el documento listo**. `spec-check.py` sale con 1 si el modelo es incoherente y con 2 si no se ha podido comprobar (modelo ausente, ilegible o mal formado): los dos son fallo. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques los scripts ni retires marcadores, preguntas, casos del modelo o dudas para que pasen.
+Si alguno falla, **no puedes declarar el documento listo**. `spec-check.py` sale con 1 si el modelo es incoherente y con 2 si no se ha podido comprobar (modelo ausente, ilegible o mal formado): los dos son fallo. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques los scripts ni retires marcadores, preguntas, casos del modelo o dudas, ni añadas `exentos`, para que pasen.
 
-Las líneas `AVISO` de `spec-check.py` no lo hacen fallar, pero cada una debe corresponder a una pregunta presentada a la persona: si alguna no lo está, vuelve a d.
+Las líneas `EXENTO` se copian en la PR, en «Readiness». Las líneas `AVISO` de `spec-check.py` no lo hacen fallar, pero cada una debe corresponder a una pregunta presentada a la persona: si alguna no lo está, vuelve a d.
 
 ## f. Abrir la pull request
 

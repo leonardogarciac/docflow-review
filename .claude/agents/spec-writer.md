@@ -26,7 +26,18 @@ Todo prerrequisito sin garantía y todo obstáculo sin respuesta se convierte en
 - **Decisión con fuente**, si ya está en una decisión registrada, en el enunciado o en el golden dataset: cita la fuente.
 - **Pregunta abierta** en cualquier otro caso. Si crees que es mecánica, propón la respuesta y su fuente para que el bucle la clasifique; no la registres tú como decisión.
 
-El resultado va en tu respuesta, no en el documento.
+El resultado va en tu respuesta, no en el documento, como **lista completa**: todos los grupos y todos sus prerrequisitos y obstáculos, **también los ya cubiertos**, una línea por elemento:
+
+`- <grupo>/pre-<n> | <prerrequisito> | <estado>`
+`- <grupo>/obs-<n> | <obstáculo> | <estado>`
+
+`<grupo>` es el número de la subsección (p. ej. `3.1`) y `<estado>` es exactamente uno de:
+
+- `cubierto: D-nn` (la decisión que lo resuelve, ya reflejada en el documento);
+- `resuelto: <fuente>` (requisito, enunciado o golden dataset, citado);
+- `pregunta: PA-nn`.
+
+En una ronda de corrección devuelves la lista entera actualizada, no solo lo que cambia: parte de la anterior, que te pasan, y conserva sus identificadores. Sin esta lista la ronda no cuenta.
 
 ## Contenido obligatorio
 
@@ -49,8 +60,8 @@ El resultado va en tu respuesta, no en el documento.
 
 Junto a `docs/spec/<corte>.md` mantienes `docs/spec/<corte>.model.json`, **derivado de la especificación**: en cada escritura o corrección que cambie comportamiento, actualízalo en la misma respuesta. Lo comprueba `scripts/spec-check.py`, que lanza el bucle; si te pasan su salida, corrige la causa. Usa como referencia de formato un modelo ya existente.
 
-- `estados` (con `inicial` y `final`), `eventos` (con sus `variables` de dominio finito y, si no puede ocurrir en todos los estados, `ocurre_en`), `transiciones` (con `guarda` y `efectos`), `respuestas` (eventos sin transición), `codigos_error`, `codigos_problema`, `condiciones` (cuándo se emite cada código) y `reglas_decision` (con su `dominio`).
-- Cada elemento cita en `rf` los requisitos que formaliza.
+- `estados` (con `inicial` y `final`), `eventos` (con sus `variables` de dominio finito y `ocurre_en`, obligatorio aunque sean todos los estados), `transiciones` (con `guarda` y `efectos`), `respuestas` (eventos sin transición), `codigos_error`, `codigos_problema`, `condiciones` (cuándo se emite cada código) y `reglas_decision` (con su `dominio`).
+- Cada elemento cita en `rf` los requisitos que formaliza. Si de verdad no formaliza ninguno, consta en `exentos` como `{"elemento": "<sección>/<id>", "motivo": "…"}`; la lista está vacía mientras no haya ninguno. El `<id>` es el `id` del elemento; en los códigos, su `codigo`; en las condiciones, el código que emiten (la segunda del mismo código es `condiciones/<CODIGO>/2`); una regla de una tabla es `reglas_decision/<tabla>/<posición desde 1>`.
 - El modelo no añade ni corrige comportamiento. Si la prosa no determina un caso, o se contradice, no elijas en el modelo: es pregunta abierta. Mientras siga abierta, el elemento lleva `duda` y la sección `dudas` la explica.
 - No recortes un dominio, un `ocurre_en` ni una variable para que el comprobador pase.
 
@@ -78,4 +89,4 @@ Formato que comprueba el script: cabecera `> **Estado:** borrador para revisión
 
 ## Respuesta
 
-Devuelve un **resumen de cambios**, sin copiar el documento ni sus secciones: ruta del fichero, qué cambió por identificador, resultado del refinamiento por grupo (prerrequisitos y obstáculos sin cubrir y en qué se han convertido), cambios del modelo formal, total de requisitos (en diseño, de decisiones y de requisitos cubiertos; sin refinamiento ni modelo), preguntas abiertas (con opciones y recomendación) y hallazgos que no corregiste, con su motivo.
+Devuelve un **resumen de cambios**, sin copiar el documento ni sus secciones: ruta del fichero, qué cambió por identificador, la lista de refinamiento completa (es la excepción a «resumen»: va entera), cambios del modelo formal, total de requisitos (en diseño, de decisiones y de requisitos cubiertos; sin refinamiento ni modelo), preguntas abiertas (con opciones y recomendación) y hallazgos que no corregiste, con su motivo.

@@ -5,8 +5,9 @@ Uso: scripts/spec-check.py <modelo.json> <especificación.md>
 Salida: 0 sin fallos, 1 con fallos, 2 si no se ha podido comprobar
 (uso incorrecto, fichero ilegible o modelo mal formado).
 
-Las líneas «AVISO» son dudas declaradas en el modelo: no cambian el código
-de salida, pero hay que trasladarlas a la persona.
+Las líneas «AVISO» (dudas declaradas en el modelo) y «EXENTO» (elementos sin
+RF-nn, con su motivo) no cambian el código de salida, pero hay que trasladarlas
+a la persona.
 """
 
 import itertools
@@ -16,22 +17,25 @@ import sys
 
 # Claves de cada elemento: (obligatorias, opcionales). Una clave desconocida es
 # un error: una errata en «guarda» no puede convertirse en una guarda vacía.
+# «rf» es opcional en la forma porque un elemento puede constar en «exentos»;
+# que falte sin constar allí es un fallo de trazabilidad.
 FORMAS = {
-    "estados": ({"id", "rf"}, {"inicial", "final", "en_cola", "duda"}),
-    "eventos": ({"id", "rf"}, {"descripcion", "ocurre_en", "variables", "duda"}),
-    "transiciones": ({"id", "origen", "evento", "destino", "rf"},
-                     {"guarda", "actor", "efectos", "duda"}),
-    "respuestas": ({"id", "estados", "evento", "http", "codigo", "rf"},
-                   {"guarda", "efectos", "duda"}),
-    "codigos_error": ({"codigo", "rf"}, {"duda"}),
-    "codigos_problema": ({"codigo", "rf"}, {"duda"}),
-    "condiciones": ({"emite", "cuando", "rf"}, {"duda"}),
-    "reglas_decision": ({"id", "dominio", "reglas", "rf"}, {"duda"}),
-    "dudas": ({"id", "texto", "rf"}, set()),
+    "estados": ({"id"}, {"rf", "inicial", "final", "en_cola", "duda"}),
+    "eventos": ({"id", "ocurre_en"}, {"rf", "descripcion", "variables", "duda"}),
+    "transiciones": ({"id", "origen", "evento", "destino"},
+                     {"rf", "guarda", "actor", "efectos", "duda"}),
+    "respuestas": ({"id", "estados", "evento", "http", "codigo"},
+                   {"rf", "guarda", "efectos", "duda"}),
+    "codigos_error": ({"codigo"}, {"rf", "duda"}),
+    "codigos_problema": ({"codigo"}, {"rf", "duda"}),
+    "condiciones": ({"emite", "cuando"}, {"rf", "duda"}),
+    "reglas_decision": ({"id", "dominio", "reglas"}, {"rf", "duda"}),
+    "dudas": ({"id", "texto"}, {"rf"}),
+    "exentos": ({"elemento", "motivo"}, set()),
 }
-FORMA_REGLA = ({"cuando", "resultado", "emite", "rf"}, {"duda"})
-# Solo «respuestas» y «dudas» pueden estar vacías.
-PUEDEN_ESTAR_VACIAS = {"respuestas", "dudas"}
+FORMA_REGLA = ({"cuando", "resultado", "emite"}, {"rf", "duda"})
+# Solo estas secciones pueden estar vacías.
+PUEDEN_ESTAR_VACIAS = {"respuestas", "dudas", "exentos"}
 
 
 class ModeloIlegible(Exception):
@@ -74,8 +78,8 @@ def comprueba_elemento(elemento, forma, donde):
     sobran = elemento.keys() - obligatorias - opcionales
     exige(not faltan, f"{donde}: faltan las claves {', '.join(sorted(faltan))}")
     exige(not sobran, f"{donde}: claves desconocidas {', '.join(sorted(sobran))}")
-    exige(es_lista_de_textos(elemento["rf"]), f"{donde}.rf: debe ser una lista de textos")
-    for clave in ("id", "origen", "destino", "evento", "emite", "duda"):
+    exige(es_lista_de_textos(elemento.get("rf", [])), f"{donde}.rf: debe ser una lista de textos")
+    for clave in ("id", "origen", "destino", "evento", "emite", "duda", "elemento", "motivo"):
         if clave in elemento and not (clave == "emite" and donde.startswith("reglas_decision")):
             exige(isinstance(elemento[clave], str), f"{donde}.{clave}: debe ser un texto")
 
@@ -107,7 +111,8 @@ def carga(ruta):
 
     for i, evento in enumerate(modelo["eventos"]):
         comprueba_dominio(evento.get("variables", {}), f"eventos[{i}].variables")
-        exige(es_lista_de_textos(evento.get("ocurre_en", [])), f"eventos[{i}].ocurre_en: no es una lista")
+        exige(es_lista_de_textos(evento["ocurre_en"]) and evento["ocurre_en"],
+              f"eventos[{i}].ocurre_en: debe ser una lista no vacía de estados")
     for i, respuesta in enumerate(modelo["respuestas"]):
         exige(es_lista_de_textos(respuesta["estados"]) and respuesta["estados"],
               f"respuestas[{i}].estados: debe ser una lista no vacía")
@@ -153,6 +158,24 @@ def describe(asignacion):
     if not asignacion:
         return "sin condiciones"
     return ", ".join(f"{k}={v}" for k, v in asignacion.items())
+
+
+def referencias(modelo):
+    """Cada elemento del modelo con el nombre con el que se le puede eximir."""
+    vistos = {}
+    for seccion in FORMAS:
+        if seccion == "exentos":
+            continue
+        for elemento in modelo[seccion]:
+            clave = elemento.get("id") or elemento.get("codigo") or elemento.get("emite")
+            nombre = f"{seccion}/{clave}"
+            vistos[nombre] = vistos.get(nombre, 0) + 1
+            # Varias condiciones del mismo código: la segunda es «…/CODIGO/2».
+            if vistos[nombre] > 1:
+                nombre = f"{nombre}/{vistos[nombre]}"
+            yield nombre, elemento
+            for i, regla in enumerate(elemento.get("reglas", []), 1):
+                yield f"{nombre}/{i}", regla
 
 
 def comprueba(modelo, requisitos):
@@ -213,7 +236,7 @@ def comprueba(modelo, requisitos):
 
     for id_evento, evento in eventos.items():
         variables = evento.get("variables", {})
-        ocurre_en = evento.get("ocurre_en", estados)
+        ocurre_en = evento["ocurre_en"]
         for estado in ocurre_en:
             if estado not in estados:
                 falla("referencia", f"evento {id_evento}: el estado «{estado}» no existe.")
@@ -287,10 +310,23 @@ def comprueba(modelo, requisitos):
     # 5. Trazabilidad y dudas.
     dudas = {d["id"] for d in modelo["dudas"]}
 
+    elementos = dict(referencias(modelo))
+    exentos = [e["elemento"] for e in modelo["exentos"]]
+    repetidos(exentos, "La exención")
+    for exento in modelo["exentos"]:
+        nombre = exento["elemento"]
+        if nombre not in elementos:
+            falla("exento", f"«{nombre}» no es un elemento del modelo.")
+        elif elementos[nombre].get("rf"):
+            falla("exento", f"«{nombre}» está exento pero cita requisitos.")
+        if not exento["motivo"].strip():
+            falla("exento", f"«{nombre}»: falta el motivo.")
+    for nombre, elemento in elementos.items():
+        if not elemento.get("rf") and nombre not in exentos:
+            falla("requisito", f"{nombre}: no cita ningún RF-nn ni consta en «exentos».")
+
     def recorre(valor, donde):
         if isinstance(valor, dict):
-            if "rf" in valor and not valor["rf"]:
-                falla("requisito", f"{donde}: no cita ningún RF-nn.")
             for rf in valor.get("rf", []):
                 if rf not in requisitos:
                     falla("requisito", f"{donde}: cita «{rf}», que no existe en la especificación.")
@@ -329,6 +365,8 @@ def main(argumentos):
 
     for duda in modelo["dudas"]:
         print(f"AVISO [{duda['id']}] {duda['texto']}")
+    for exento in modelo["exentos"]:
+        print(f"EXENTO [{exento['elemento']}] {exento['motivo']}")
     for fallo in fallos:
         print(fallo)
     if fallos:
@@ -337,7 +375,7 @@ def main(argumentos):
     casos = len(modelo["transiciones"]) + len(modelo["respuestas"])
     print(f"COHERENTE: {ruta_modelo} ({len(modelo['estados'])} estados, {len(modelo['eventos'])} eventos, "
           f"{casos} transiciones y respuestas, {len(modelo['reglas_decision'])} reglas de decisión, "
-          f"sin fallos; {len(modelo['dudas'])} aviso(s))")
+          f"sin fallos; {len(modelo['dudas'])} aviso(s), {len(modelo['exentos'])} exento(s))")
     return 0
 
 

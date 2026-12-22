@@ -22,6 +22,8 @@ Fijar antes `export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64` (comprobar con
 
 - `src/main/java/dev/lgc/docflow/`: `api`, `document`, `extraction`, `persistence`, `validation`
 - `src/main/resources/application.properties`: configuración
+- `src/main/resources/db/migration/`: migraciones Flyway
+- Duplicados (DD-10): reglas en `validation/Duplicates`, búsqueda y bloqueo en `DocumentRepository.applyCheckingDuplicates`; el reintento (D18) debe pasar por ahí. `DocumentRepository.apply` reescribe `extraction` y la clave de duplicado con lo que traiga la transición: una decisión sin extracción las borraría
 - `src/test/java/dev/lgc/docflow/`: tests de la API contra el servidor y PostgreSQL reales, y unitarios
 - `.github/workflows/ci.yml`: CI
 - `docs/design/first-vertical-slice.md`: diseño técnico del corte

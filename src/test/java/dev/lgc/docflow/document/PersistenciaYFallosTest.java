@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,14 +20,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** Persistencia, fallos internos y reinicios contra PostgreSQL real. */
 class PersistenciaYFallosTest extends ApiTestBase {
 
-	/** Abre y cierra otra instancia sobre la misma base de datos, como tras un reinicio. */
-	private static void reiniciar() {
+	/** Otra instancia sobre la misma base de datos, como tras un reinicio. */
+	private static ConfigurableApplicationContext arrancar() {
 		var db = Postgres.CONTAINER;
-		new SpringApplicationBuilder(DocflowApplication.class)
-			.run("--server.port=0", "--spring.datasource.url=" + db.getJdbcUrl(),
-					"--spring.datasource.username=" + db.getUsername(),
-					"--spring.datasource.password=" + db.getPassword())
-			.close();
+		return new SpringApplicationBuilder(DocflowApplication.class).run("--server.port=0",
+				"--spring.datasource.url=" + db.getJdbcUrl(), "--spring.datasource.username=" + db.getUsername(),
+				"--spring.datasource.password=" + db.getPassword());
+	}
+
+	private static void reiniciar() {
+		arrancar().close();
 	}
 
 	private String columna(String nombre) {
@@ -137,8 +140,16 @@ class PersistenciaYFallosTest extends ApiTestBase {
 		byte[] contenido = Ficheros.escenario("total-mismatch");
 		var primera = subir(contenido).cuerpo();
 
-		reiniciar();
-		var repeticion = subir(contenido);
+		Respuesta repeticion;
+		int original = this.puerto;
+		try (var nueva = arrancar()) {
+			// La repetición la atiende la instancia nueva, que no tiene nada en memoria.
+			this.puerto = nueva.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
+			repeticion = subir(contenido);
+		}
+		finally {
+			this.puerto = original;
+		}
 
 		assertThat(repeticion.estado()).isEqualTo(200);
 		for (String campo : List.of("id", "status", "file", "receivedAt", "extraction", "issues", "history")) {

@@ -18,10 +18,11 @@ El primer argumento es el modo, «especificación» o «diseño». **Si falta o 
 | | especificación | diseño |
 |---|---|---|
 | Documento | `docs/spec/<corte>.md` | `docs/design/<corte>.md` |
+| Modelo formal | `docs/spec/<corte>.model.json` | no tiene |
 | Rama | `docs/spec-<corte>` | `docs/design-<corte>` |
 | Base | enunciado y decisiones | además, la especificación funcional aprobada en `docs/spec/`, que no se reabre |
 
-El resto del bucle es igual en los dos modos. Donde abajo dice «el documento», es el de la tabla. En modo diseño, «requisitos» son las decisiones de diseño al contar rondas, y necesitas la ruta de la especificación funcional: si no la dan y hay más de una posible, pregúntala.
+El resto del bucle es igual en los dos modos. Donde abajo dice «el documento», es el de la tabla; en modo especificación incluye su modelo formal. En modo diseño, «requisitos» son las decisiones de diseño al contar rondas, y necesitas la ruta de la especificación funcional: si no la dan y hay más de una posible, pregúntala.
 
 Si falta el enunciado, pídelo y no sigas. Si no hay decisiones tomadas, decláralo así a los subagentes.
 
@@ -29,7 +30,7 @@ El bucle lo orquestas tú, en la conversación principal: los subagentes no habl
 
 ## Antes de empezar
 
-- Comprueba rama y estado del árbol. Si hay cambios fuera del documento, avisa ya: el paso f no hace commit mientras existan.
+- Comprueba rama y estado del árbol. Si hay cambios fuera del documento y su modelo, avisa ya: el paso f no hace commit mientras existan.
 - Trabaja en la rama del modo, creada desde `main` actualizado, o en la que ya exista para ese documento.
 
 ## Presupuesto de tokens
@@ -53,7 +54,7 @@ Superar el presupuesto no se resuelve en silencio: trae el estado y **decide Leo
 
 ## a. Escribir
 
-Lanza el subagente `spec-writer` para producir o actualizar el documento.
+Lanza el subagente `spec-writer` para producir o actualizar el documento. En modo especificación hace antes el refinamiento sistemático y mantiene el modelo formal; comprueba que su respuesta trae ambas cosas.
 
 ## b. Revisar
 
@@ -91,24 +92,29 @@ Las de intención solo las resuelve la persona. Preséntalas **en un solo lote**
 
 Con las respuestas, pide al `spec-writer` que las registre como decisiones, actualice lo afectado y retire sus marcadores, y vuelve a b.
 
-## e. Readiness
+## e. Readiness y coherencia
 
 Ejecuta:
 
 ```bash
 # modo especificación
 scripts/spec-readiness.sh especificación docs/spec/<corte>.md
+scripts/spec-check.py docs/spec/<corte>.model.json docs/spec/<corte>.md
 # modo diseño
 scripts/spec-readiness.sh diseño docs/design/<corte>.md docs/spec/<especificación>.md
 ```
 
-Si falla, **no puedes declarar el documento listo**. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques el script ni retires marcadores o preguntas para que pase.
+En modo especificación ejecuta **los dos** siempre, aunque falle el primero.
+
+Si alguno falla, **no puedes declarar el documento listo**. `spec-check.py` sale con 1 si el modelo es incoherente y con 2 si no se ha podido comprobar (modelo ausente, ilegible o mal formado): los dos son fallo. Devuelve la salida al `spec-writer`, y tras la corrección vuelve a b; cuenta para el límite de rondas. No modifiques los scripts ni retires marcadores, preguntas, casos del modelo o dudas para que pasen.
+
+Las líneas `AVISO` de `spec-check.py` no lo hacen fallar, pero cada una debe corresponder a una pregunta presentada a la persona: si alguna no lo está, vuelve a d.
 
 ## f. Abrir la pull request
 
-Antes del commit, verifica el árbol completo con `git status --porcelain --untracked-files=all`. **Si hay cualquier cambio fuera del documento del corte** (modificado, preparado o sin seguimiento), **para**: no hagas commit, push ni PR; enumera esos ficheros y deja que la persona decida. No basta con no incluirlos, y no los descartes, muevas ni guardes en stash por tu cuenta.
+Antes del commit, verifica el árbol completo con `git status --porcelain --untracked-files=all`. **Si hay cualquier cambio fuera del documento del corte y su modelo** (modificado, preparado o sin seguimiento), **para**: no hagas commit, push ni PR; enumera esos ficheros y deja que la persona decida. No basta con no incluirlos, y no los descartes, muevas ni guardes en stash por tu cuenta.
 
-Con el árbol verificado, haz commit del documento, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
+Con el árbol verificado, haz commit del documento y, si lo tiene, de su modelo, y push, en comandos separados (skill `commit-and-push`). Abre la PR contra `main`. Si readiness falla o quedan preguntas abiertas, ábrela como borrador y dilo. **No la fusiones ni actives la fusión automática: fusionar es siempre de la persona.** Espera la CI e informa del resultado.
 
 La descripción sigue la plantilla del modo, con todos los apartados y en este orden.
 
@@ -140,7 +146,7 @@ Rondas: <n> · Subagentes lanzados: <n> · Tokens de salida + escritura de cach�
 <los no corregidos, uno por línea>
 
 ## Readiness
-<LISTA o NO LISTA, con la salida del script; preguntas abiertas que queden>
+<LISTA o NO LISTA, con la salida de spec-readiness.sh y de spec-check.py, avisos incluidos; preguntas abiertas que queden>
 ```
 
 Modo diseño:

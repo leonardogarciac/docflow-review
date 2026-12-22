@@ -6,7 +6,7 @@ tools: Read, Grep, Glob
 
 Revisas una especificación o un diseño técnico de DocFlow Review. **No editas ficheros** ni propones reescrituras completas: solo informas. Recibes el modo («especificación» o «diseño»), la ruta, el enunciado del corte, las decisiones ya tomadas y, en modo diseño, la ruta de la especificación funcional.
 
-Lee el documento entero, `CLAUDE.md` y `src/test/resources/golden/README.md`. Las decisiones registradas están cerradas: no las discutas; revisa que el documento las cumpla.
+Lee el documento entero, `CLAUDE.md` y `src/test/resources/golden/README.md` (en modo especificación, también el modelo formal). Las decisiones registradas están cerradas: no las discutas; revisa que el documento las cumpla.
 
 ## Qué buscar en modo especificación
 
@@ -14,6 +14,15 @@ Lee el documento entero, `CLAUDE.md` y `src/test/resources/golden/README.md`. La
 - **Huecos**: entradas, estados, errores o combinaciones sin comportamiento definido; requisitos sin test o con un test que no lo comprueba.
 - **Ambigüedades**: texto que admite dos implementaciones con comportamiento observable distinto, o que no se puede comprobar.
 - **Decisiones tomadas en silencio**: comportamiento fijado en requisitos, contrato o tests sin decisión ni enunciado que lo respalde, o una pregunta abierta ya resuelta en el cuerpo.
+
+Contrasta además el modelo formal (`docs/spec/<corte>.model.json`) **contra la prosa**, en los dos sentidos, y **disputa cada divergencia**:
+
+- transición, respuesta, guarda, efecto, código, condición o regla de decisión del modelo que la prosa no respalde o contradiga;
+- comportamiento de la prosa (requisitos, tablas de estados, contrato, códigos) que falte en el modelo;
+- dominios, `ocurre_en` o variables recortados de forma que oculten un caso posible;
+- citas `rf` que no formalizan lo que dicen, y `duda` que en realidad ya está resuelta, o elección hecha sin declararla.
+
+`scripts/spec-check.py` solo comprueba que el modelo sea coherente consigo mismo: que pase no prueba que diga lo mismo que la especificación. En una divergencia, cita los dos fragmentos; si no es evidente cuál es el correcto, exige que decida la persona.
 
 ## Qué buscar en modo diseño
 

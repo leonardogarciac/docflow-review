@@ -1,5 +1,6 @@
 package dev.lgc.docflow.persistence;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -10,12 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 import dev.lgc.docflow.document.Actor;
 import dev.lgc.docflow.document.Document;
 import dev.lgc.docflow.document.DocumentStatus;
 import dev.lgc.docflow.document.Transition;
 import dev.lgc.docflow.extraction.Extraction;
+import dev.lgc.docflow.validation.Duplicates;
 import dev.lgc.docflow.validation.Issue;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -90,17 +93,49 @@ public class DocumentRepository {
 			.single();
 	}
 
+	/**
+	 * T3 de una extracción con clave de duplicado (DD-10): busca los coincidentes y escribe el resultado en
+	 * una misma transacción, serializada por emisor y número hasta que se confirma (RF-73).
+	 *
+	 * @param outcome la transición a partir de los coincidentes, del más antiguo al más reciente
+	 * @return como {@link #apply}
+	 */
+	public boolean applyCheckingDuplicates(UUID id, Duplicates.Key key,
+			Function<List<Duplicates.Candidate>, Transition> outcome) {
+		return this.write.execute(tx -> {
+			// El NIF normalizado no lleva «|», así que la clave no es ambigua.
+			this.jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
+				.param(key.issuerTaxId() + "|" + key.invoiceNumber())
+				.query((rs, n) -> n)
+				.single();
+			// READ COMMITTED: esta consulta ve lo confirmado mientras se esperaba el bloqueo.
+			List<Duplicates.Candidate> candidates = this.jdbc.sql("""
+					SELECT id, total FROM document
+					WHERE issuer_tax_id_norm = ? AND invoice_number = ? AND id <> ?
+					  AND status IN ('LISTO_PARA_REVISAR', 'NECESITA_REVISION', 'APROBADO')
+					ORDER BY received_at, arrival_seq""")
+				.params(key.issuerTaxId(), key.invoiceNumber(), id)
+				.query((rs, n) -> new Duplicates.Candidate(rs.getString("id"), rs.getBigDecimal("total")))
+				.list();
+			return apply(outcome.apply(candidates));
+		});
+	}
+
 	/** @return {@code false} si el estado o la versión ya no son los de partida; no escribe nada */
 	public boolean apply(Transition t) {
+		Extraction e = t.extraction();
+		String issuerTaxId = e == null ? null : Duplicates.normalizeTaxId(e.issuer().taxId());
+		String invoiceNumber = e == null ? null : e.invoiceNumber();
+		BigDecimal total = e == null || e.total() == null ? null : new BigDecimal(e.total());
 		return this.write.execute(tx -> {
 			int updated = this.jdbc.sql("""
 					UPDATE document SET status = ?, version = version + 1,
 					  attempts_started = attempts_started + ?, attempts_failed = attempts_failed + ?,
-					  extraction = CAST(? AS jsonb)
+					  extraction = CAST(? AS jsonb), issuer_tax_id_norm = ?, invoice_number = ?, total = ?
 					WHERE id = ? AND status = ? AND version = ?""")
 				.params(t.to().name(), t.attemptsStarted(), t.attemptsFailed(),
-						t.extraction() == null ? null : this.json.writeValueAsString(t.extraction()), t.documentId(),
-						t.from().name(), t.expectedVersion())
+						e == null ? null : this.json.writeValueAsString(e), issuerTaxId, invoiceNumber, total,
+						t.documentId(), t.from().name(), t.expectedVersion())
 				.update();
 			if (updated == 0) {
 				return false;
@@ -108,8 +143,10 @@ public class DocumentRepository {
 			this.jdbc.sql("DELETE FROM document_issue WHERE document_id = ?").param(t.documentId()).update();
 			for (int i = 0; i < t.issues().size(); i++) {
 				Issue issue = t.issues().get(i);
-				this.jdbc.sql("INSERT INTO document_issue (document_id, position, code, field) VALUES (?, ?, ?, ?)")
-					.params(t.documentId(), i, issue.code(), issue.field())
+				this.jdbc.sql("""
+						INSERT INTO document_issue (document_id, position, code, field, related_document_id)
+						VALUES (?, ?, ?, ?, CAST(? AS uuid))""")
+					.params(t.documentId(), i, issue.code(), issue.field(), issue.relatedDocumentId())
 					.update();
 			}
 			// El instante se toma con la fila ya bloqueada por el UPDATE.

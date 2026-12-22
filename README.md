@@ -1,6 +1,6 @@
 # DocFlow Review
 
-Aplicación Spring Boot (Java 25, Maven) para la revisión de documentos. Expone `GET /health` y la subida de documentos (`POST /documents`) con extracción simulada y validaciones, sobre PostgreSQL. La cola, el detalle, las decisiones, los duplicados y el reintento de extracción aún no existen; tampoco hay autenticación.
+Aplicación Spring Boot (Java 25, Maven) para la revisión de documentos. Expone `GET /health` y la subida de documentos (`POST /documents`) con extracción simulada y validaciones, sobre PostgreSQL. Los duplicados de negocio (mismo emisor y número de factura) se marcan en la subida. La cola, el detalle, las decisiones y el reintento de extracción aún no existen; tampoco hay autenticación.
 
 ## Requisitos
 

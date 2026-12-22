@@ -1,6 +1,6 @@
 # DocFlow Review
 
-Aplicación Spring Boot 4.2.1 (Java 25, Maven) para la revisión de documentos. Estado actual: subida de documentos con extracción simulada sobre PostgreSQL; sin seguridad.
+Aplicación Spring Boot 4.2.1 (Java 25, Maven) para la revisión de documentos. Estado actual: subida de documentos con extracción simulada y detección de duplicados sobre PostgreSQL; sin seguridad.
 
 ## Stack
 

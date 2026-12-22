@@ -26,6 +26,9 @@
     {"id": "arranque_tras_reinicio", "descripcion": "El sistema arranca con el documento ya guardado",
      "ocurre_en": ["RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
      "rf": ["RF-65", "RF-71"]},
+    {"id": "fallo_interno", "descripcion": "Fallo interno sin reinicio al atender una petición sobre el documento",
+     "variables": {"registro_del_paso": ["posible", "imposible"]},
+     "rf": ["RF-68", "RF-80"]},
     {"id": "reintento", "descripcion": "O-7, solicitud de reintento de extracción",
      "variables": {"fallos_completados": ["0", "1", "2", "3"]},
      "rf": ["RF-16", "RF-70"]},
@@ -45,16 +48,16 @@
 
   "transiciones": [
     {"id": "T-01", "origen": "NO_EXISTE", "evento": "subida_nueva", "guarda": {"fichero": ["valido"]}, "destino": "RECIBIDO", "actor": "cliente",
-     "efectos": ["crear documento", "conservar fichero", "auditar transición", "responder 201 con alreadyExisted false"], "rf": ["RF-01", "RF-07", "RF-59", "RF-67"]},
+     "efectos": ["crear documento", "conservar fichero", "auditar transición", "responder 201 con alreadyExisted false, salvo fallo interno (RF-80)"], "rf": ["RF-01", "RF-07", "RF-59", "RF-67"]},
     {"id": "T-02", "origen": "RECIBIDO", "evento": "inicio_extraccion", "destino": "EXTRAYENDO", "actor": "sistema",
      "efectos": ["auditar número de intento"], "rf": ["RF-08", "RF-59"]},
     {"id": "T-03", "origen": "EXTRAYENDO", "evento": "fin_extraccion", "guarda": {"resultado": ["sin_problemas"]}, "destino": "LISTO_PARA_REVISAR", "actor": "sistema",
      "efectos": ["registrar campos", "auditar lista de problemas vacía"], "rf": ["RF-10", "RF-35", "RF-60"]},
     {"id": "T-04", "origen": "EXTRAYENDO", "evento": "fin_extraccion", "guarda": {"resultado": ["con_problemas"]}, "destino": "NECESITA_REVISION", "actor": "sistema",
      "efectos": ["registrar campos y problemas", "auditar códigos y enlaces"], "rf": ["RF-19", "RF-36", "RF-60"]},
-    {"id": "T-05", "origen": "EXTRAYENDO", "evento": "fin_extraccion", "guarda": {"resultado": ["fallo_total"]}, "destino": "ERROR_EXTRACCION", "actor": "sistema",
+    {"id": "T-05", "duda": "PA-52", "origen": "EXTRAYENDO", "evento": "fin_extraccion", "guarda": {"resultado": ["fallo_total"]}, "destino": "ERROR_EXTRACCION", "actor": "sistema",
      "efectos": ["contar un fallo completado", "auditar causa y número de intento"], "rf": ["RF-14", "RF-70"]},
-    {"id": "T-06", "origen": "ERROR_EXTRACCION", "evento": "reintento", "guarda": {"fallos_completados": ["0", "1", "2"]}, "destino": "EXTRAYENDO", "actor": "cliente",
+    {"id": "T-06", "duda": "PA-51", "origen": "ERROR_EXTRACCION", "evento": "reintento", "guarda": {"fallos_completados": ["0", "1", "2"]}, "destino": "EXTRAYENDO", "actor": "cliente",
      "efectos": ["auditar número de intento", "repetir extracción, validaciones y duplicados"], "rf": ["RF-16", "RF-17", "RF-70"]},
     {"id": "T-07", "origen": "LISTO_PARA_REVISAR", "evento": "aprobar",
      "guarda": {"cuerpo": ["sin_motivo", "motivo_valido"], "concurrencia": ["sola_o_primera"]}, "destino": "APROBADO", "actor": "revisor",
@@ -74,7 +77,11 @@
      "guarda": {"cuerpo": ["motivo_valido"], "concurrencia": ["sola_o_primera"]}, "destino": "RECHAZADO", "actor": "revisor",
      "efectos": ["auditar motivo"], "rf": ["RF-52", "RF-61", "RF-70"]},
     {"id": "T-13", "origen": "RECIBIDO", "evento": "arranque_tras_reinicio", "destino": "ERROR_EXTRACCION", "actor": "sistema",
-     "efectos": ["auditar causa"], "rf": ["RF-71"]}
+     "efectos": ["auditar causa"], "rf": ["RF-71"]},
+    {"id": "T-14", "origen": "EXTRAYENDO", "evento": "fallo_interno", "guarda": {"registro_del_paso": ["posible"]}, "destino": "ERROR_EXTRACCION", "actor": "sistema",
+     "efectos": ["no contar fallo", "auditar causa y número de intento", "responder 500 INTERNAL_ERROR"], "rf": ["RF-70", "RF-80"]},
+    {"id": "T-15", "origen": "RECIBIDO", "evento": "fallo_interno", "guarda": {"registro_del_paso": ["posible"]}, "destino": "ERROR_EXTRACCION", "actor": "sistema",
+     "efectos": ["auditar causa", "responder 500 INTERNAL_ERROR"], "rf": ["RF-80"]}
   ],
 
   "respuestas": [
@@ -92,8 +99,13 @@
     {"id": "arranque-sin-cambios", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
      "evento": "arranque_tras_reinicio", "http": null, "codigo": null, "efectos": ["conservar todo"], "rf": ["RF-65"]},
 
+    {"id": "fallo-sin-registro", "duda": "PA-50", "estados": ["RECIBIDO", "EXTRAYENDO"], "evento": "fallo_interno", "guarda": {"registro_del_paso": ["imposible"]},
+     "http": 500, "codigo": "INTERNAL_ERROR", "efectos": ["sin cambios hasta el siguiente arranque"], "rf": ["RF-71", "RF-80"]},
+    {"id": "fallo-sin-documento-en-curso", "estados": ["NO_EXISTE", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
+     "evento": "fallo_interno", "http": 500, "codigo": "INTERNAL_ERROR", "efectos": ["sin cambios"], "rf": ["RF-64", "RF-68"]},
+
     {"id": "E-04-inexistente", "estados": ["NO_EXISTE"], "evento": "reintento", "http": 404, "codigo": "DOCUMENT_NOT_FOUND",
-     "efectos": ["no auditar"], "rf": ["RF-68"]},
+     "efectos": ["no auditar"], "rf": ["RF-48"]},
     {"id": "E-04", "estados": ["RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "APROBADO", "RECHAZADO"],
      "evento": "reintento", "http": 409, "codigo": "EXTRACTION_NOT_FAILED", "efectos": ["auditar intento"], "rf": ["RF-16", "RF-62"]},
     {"id": "E-08", "estados": ["ERROR_EXTRACCION"], "evento": "reintento", "guarda": {"fallos_completados": ["3"]},
@@ -107,12 +119,12 @@
      "efectos": ["auditar intento"], "rf": ["RF-55", "RF-62"]},
     {"id": "E-01-rechazar", "estados": ["APROBADO", "RECHAZADO"], "evento": "rechazar", "http": 409, "codigo": "DOCUMENT_ALREADY_DECIDED",
      "efectos": ["auditar intento"], "rf": ["RF-55", "RF-62"]},
-    {"id": "E-03-aprobar", "estados": ["RECIBIDO", "EXTRAYENDO", "ERROR_EXTRACCION"], "evento": "aprobar", "http": 409, "codigo": "DOCUMENT_NOT_REVIEWABLE",
+    {"id": "E-03-aprobar", "duda": "PA-48", "estados": ["RECIBIDO", "EXTRAYENDO", "ERROR_EXTRACCION"], "evento": "aprobar", "http": 409, "codigo": "DOCUMENT_NOT_REVIEWABLE",
      "efectos": ["auditar intento"], "rf": ["RF-56", "RF-62"]},
     {"id": "E-03-rechazar", "estados": ["RECIBIDO", "EXTRAYENDO"], "evento": "rechazar", "http": 409, "codigo": "DOCUMENT_NOT_REVIEWABLE",
      "efectos": ["auditar intento"], "rf": ["RF-56", "RF-62"]},
 
-    {"id": "E-02-aprobar-sin-motivo", "estados": ["NECESITA_REVISION"], "evento": "aprobar", "guarda": {"cuerpo": ["sin_motivo"]},
+    {"id": "E-02-aprobar-sin-motivo", "duda": "PA-49", "estados": ["NECESITA_REVISION"], "evento": "aprobar", "guarda": {"cuerpo": ["sin_motivo"]},
      "http": 400, "codigo": "REASON_REQUIRED", "efectos": ["auditar intento"], "rf": ["RF-51", "RF-62"]},
     {"id": "E-02-rechazar-sin-motivo", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION"], "evento": "rechazar", "guarda": {"cuerpo": ["sin_motivo"]},
      "http": 400, "codigo": "REASON_REQUIRED", "efectos": ["auditar intento"], "rf": ["RF-53", "RF-62"]},
@@ -120,7 +132,7 @@
      "http": 400, "codigo": "REASON_REQUIRED", "efectos": ["auditar intento"], "rf": ["RF-54", "RF-62"]},
     {"id": "E-02-rechazar-largo", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION"], "evento": "rechazar", "guarda": {"cuerpo": ["motivo_largo"]},
      "http": 400, "codigo": "REASON_REQUIRED", "efectos": ["auditar intento"], "rf": ["RF-54", "RF-62"]},
-    {"id": "E-02-aprobar-cuerpo", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION"], "evento": "aprobar", "guarda": {"cuerpo": ["no_interpretable", "excede_16384"]},
+    {"id": "E-02-aprobar-cuerpo", "duda": "PA-49", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION"], "evento": "aprobar", "guarda": {"cuerpo": ["no_interpretable", "excede_16384"]},
      "http": 400, "codigo": "INVALID_REQUEST", "efectos": ["auditar intento"], "rf": ["RF-54", "RF-62"]},
     {"id": "E-02-rechazar-cuerpo", "estados": ["LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION"], "evento": "rechazar", "guarda": {"cuerpo": ["no_interpretable", "excede_16384"]},
      "http": 400, "codigo": "INVALID_REQUEST", "efectos": ["auditar intento"], "rf": ["RF-54", "RF-62"]},
@@ -136,12 +148,12 @@
      "http": 409, "codigo": "DECISION_CONFLICT", "efectos": ["auditar intento"], "rf": ["RF-58", "RF-62"]},
     {"id": "E-07-rechazar-error", "estados": ["ERROR_EXTRACCION"], "evento": "rechazar",
      "guarda": {"cuerpo": ["motivo_valido"], "concurrencia": ["segunda_simultanea"]},
-     "http": 409, "codigo": "DECISION_CONFLICT", "efectos": ["auditar intento"], "rf": ["RF-58", "RF-62"], "duda": "DU-1"},
+     "http": 409, "codigo": "DECISION_CONFLICT", "efectos": ["auditar intento"], "rf": ["RF-58", "RF-62"]},
 
     {"id": "detalle-inexistente", "estados": ["NO_EXISTE"], "evento": "consultar_detalle", "http": 404, "codigo": "DOCUMENT_NOT_FOUND", "rf": ["RF-48"]},
     {"id": "detalle", "estados": ["RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
      "evento": "consultar_detalle", "http": 200, "codigo": null, "efectos": ["no observar estados en curso"], "rf": ["RF-09", "RF-47", "RF-63"]},
-    {"id": "fichero-inexistente", "estados": ["NO_EXISTE"], "evento": "descargar_fichero", "http": 404, "codigo": "DOCUMENT_NOT_FOUND", "rf": ["RF-68"]},
+    {"id": "fichero-inexistente", "estados": ["NO_EXISTE"], "evento": "descargar_fichero", "http": 404, "codigo": "DOCUMENT_NOT_FOUND", "rf": ["RF-48"]},
     {"id": "fichero", "estados": ["RECIBIDO", "EXTRAYENDO", "LISTO_PARA_REVISAR", "NECESITA_REVISION", "ERROR_EXTRACCION", "APROBADO", "RECHAZADO"],
      "evento": "descargar_fichero", "http": 200, "codigo": null, "rf": ["RF-69"]}
   ],
@@ -159,7 +171,7 @@
     {"codigo": "EXTRACTION_ATTEMPTS_EXHAUSTED", "rf": ["RF-70"]},
     {"codigo": "DECISION_CONFLICT", "rf": ["RF-58"]},
     {"codigo": "INVALID_REQUEST", "rf": ["RF-45", "RF-54", "RF-68", "RF-76"]},
-    {"codigo": "INTERNAL_ERROR", "rf": ["RF-68"]},
+    {"codigo": "INTERNAL_ERROR", "rf": ["RF-68", "RF-80"]},
     {"codigo": "ROUTE_NOT_FOUND", "rf": ["RF-68"]},
     {"codigo": "METHOD_NOT_ALLOWED", "rf": ["RF-68"]}
   ],
@@ -196,7 +208,7 @@
     {"emite": "EXTRACTION_ATTEMPTS_EXHAUSTED", "cuando": "Reintento con tres fallos completados", "rf": ["RF-70"]},
     {"emite": "DECISION_CONFLICT", "cuando": "Segunda de dos decisiones simultáneas", "rf": ["RF-58"]},
     {"emite": "INVALID_REQUEST", "cuando": "Cuerpo no interpretable o de más de 16 384 bytes en un estado que admite la decisión, o parámetros de listado inválidos", "rf": ["RF-45", "RF-54", "RF-76"]},
-    {"emite": "INTERNAL_ERROR", "cuando": "Fallo interno del sistema", "rf": ["RF-68"]},
+    {"emite": "INTERNAL_ERROR", "cuando": "Fallo interno del sistema", "rf": ["RF-68", "RF-80"]},
     {"emite": "ROUTE_NOT_FOUND", "cuando": "La ruta pedida no existe", "rf": ["RF-68"]},
     {"emite": "METHOD_NOT_ALLOWED", "cuando": "La ruta existe pero no admite el método", "rf": ["RF-68"]},
 
@@ -213,13 +225,13 @@
     {"emite": "FUTURE_DATE", "cuando": "La fecha de emisión es posterior al día actual en la zona configurada", "rf": ["RF-25"]},
     {"emite": "ILLEGIBLE", "cuando": "Campos clave no pueden leerse", "rf": ["RF-32"]},
     {"emite": "NOT_AN_INVOICE", "cuando": "Tipo extraído ticket o desconocido", "rf": ["RF-33"]},
-    {"emite": "UNSUPPORTED_CURRENCY", "cuando": "La divisa extraída no es EUR", "rf": ["RF-34"]},
+    {"emite": "UNSUPPORTED_CURRENCY", "cuando": "Hay divisa extraída y no es EUR", "rf": ["RF-34"]},
     {"emite": "DUPLICATE_OF", "cuando": "Coincide NIF normalizado, número y total con otro documento en revisión o aprobado", "rf": ["RF-37", "RF-39", "RF-40"]},
     {"emite": "POSSIBLE_DUPLICATE_OF", "cuando": "Coincide NIF normalizado y número con total distinto o ausente", "rf": ["RF-38", "RF-39", "RF-40"]}
   ],
 
   "reglas_decision": [
-    {"id": "RD-subida", "rf": ["RF-01", "RF-02", "RF-03", "RF-04", "RF-05"], "duda": "DU-4",
+    {"id": "RD-subida", "duda": "PA-53", "rf": ["RF-01", "RF-02", "RF-03", "RF-04", "RF-05"],
      "dominio": {"parte": ["ausente", "presente"], "contenido": ["vacio", "con_bytes"], "tamano": ["dentro", "excede"], "tipo": ["permitido", "no_permitido"]},
      "reglas": [
        {"cuando": {"parte": ["ausente"]}, "resultado": "ausente", "emite": ["FILE_MISSING"], "rf": ["RF-04"]},
@@ -277,7 +289,7 @@
      "reglas": [
        {"cuando": {"divisa": ["EUR"]}, "resultado": "sin problema", "emite": [], "rf": ["RF-34"]},
        {"cuando": {"divisa": ["otra"]}, "resultado": "no admitida", "emite": ["UNSUPPORTED_CURRENCY"], "rf": ["RF-34"]},
-       {"cuando": {"divisa": ["ausente"]}, "resultado": "SIN DECIDIR si además es UNSUPPORTED_CURRENCY; la ausencia la trata RD-campo-obligatorio", "emite": [], "rf": ["RF-18", "RF-34"], "duda": "DU-2"}
+       {"cuando": {"divisa": ["ausente"]}, "resultado": "no se juzga la divisa; la ausencia la trata RD-campo-obligatorio", "emite": [], "rf": ["RF-18", "RF-34"]}
      ]},
     {"id": "RD-linea", "rf": ["RF-29", "RF-77", "RF-78"],
      "dominio": {"operandos": ["completos", "incompletos"], "cuadra": ["si", "no"]},
@@ -340,9 +352,11 @@
   ],
 
   "dudas": [
-    {"id": "DU-1", "texto": "E-07 limita la segunda decisión simultánea a LISTO_PARA_REVISAR y NECESITA_REVISION, pero RF-58 la fija para cualquier documento y D40 permite rechazar en ERROR_EXTRACCION. El modelo sigue RF-58.", "rf": ["RF-52", "RF-58"]},
-    {"id": "DU-2", "texto": "Con la divisa ausente, RF-18 exige MISSING_FIELD y RF-34 («la divisa no es EUR») admite leerse como que además es UNSUPPORTED_CURRENCY.", "rf": ["RF-18", "RF-34"]},
-    {"id": "DU-3", "texto": "El diseño (DD-8, PA-36) pasa un documento en curso a ERROR_EXTRACCION tras un fallo interno sin reinicio; la tabla 4.1 de la especificación no tiene esa transición y el modelo, derivado de ella, tampoco.", "rf": ["RF-14", "RF-68", "RF-71"]},
-    {"id": "DU-4", "texto": "La especificación no fija qué código gana si un fichero incumple a la vez vacío, tamaño o tipo; el modelo sigue el orden de DD-14 del diseño.", "rf": ["RF-02", "RF-03", "RF-05"]}
+    {"id": "PA-48", "texto": "Aprobación concurrente con un rechazo en ERROR_EXTRACCION; el modelo da DOCUMENT_NOT_REVIEWABLE.", "rf": ["RF-56", "RF-58"]},
+    {"id": "PA-49", "texto": "Segunda decisión simultánea con cuerpo no válido; el modelo da 400 y DD-11 del diseño, DECISION_CONFLICT.", "rf": ["RF-58"]},
+    {"id": "PA-50", "texto": "Visibilidad de un documento cuyo paso a ERROR_EXTRACCION no pudo registrarse.", "rf": ["RF-09", "RF-80"]},
+    {"id": "PA-51", "texto": "Si el número de intento cuenta los interrumpidos.", "rf": ["RF-12"]},
+    {"id": "PA-52", "texto": "Si una excepción inesperada del extractor es fallo total o interno.", "rf": ["RF-14", "RF-80"]},
+    {"id": "PA-53", "texto": "Criterio para determinar el tipo del fichero.", "rf": ["RF-02", "RF-05"]}
   ]
 }

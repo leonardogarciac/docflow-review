@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Coherencia de los modelos de especificación
+        run: |
+          for modelo in docs/spec/*.model.json; do
+            scripts/spec-check.py "$modelo" "${modelo%.model.json}.md"
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

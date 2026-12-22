@@ -27,8 +27,8 @@ class ExtraccionApiTest extends ApiTestBase {
 	private Extractor extractor;
 
 	/**
-	 * Golden dataset: RF-10, RF-11, RF-19 a RF-30, RF-32 a RF-36, RF-74. Sin los dos casos de
-	 * duplicado, cuyos códigos (RF-37, RF-38) no son de este incremento.
+	 * Golden dataset: RF-10, RF-11, RF-19 a RF-30, RF-32 a RF-36, RF-74. Los dos casos de duplicado
+	 * necesitan otro documento de contexto: están en {@code DuplicadosApiTest}.
 	 */
 	@ParameterizedTest
 	@MethodSource("goldenSinDuplicados")

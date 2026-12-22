@@ -1124,5 +1124,113 @@
   "illegibleFields": [],
   "illegible": false,
   "failFirstAttempt": false
+ },
+ {
+  "id": "duplicate-total-present",
+  "sha256": "2b5ba98b79106b0b6ccd8fb82072c5dfba8284097e54d8b6ef104f0ac53bd1ae",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Sin Total S.L.",
+    "taxId": "B00000075"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-SINTOTAL-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": "121.00"
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "duplicate-total-missing-1",
+  "sha256": "489e927c4d08e1fcac3d4bc080b2781e56295ef2015a9d464db88094b8a81cfe",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Sin Total S.L.",
+    "taxId": "B00000075"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-SINTOTAL-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": null
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
+ },
+ {
+  "id": "duplicate-total-missing-2",
+  "sha256": "f866b087c1b20fe9a4f00294964725589db54d34a1f1efb08f17110a845601f1",
+  "extraction": {
+   "documentType": "INVOICE",
+   "issuer": {
+    "name": "Emisor Simulado Sin Total S.L.",
+    "taxId": "B00000075"
+   },
+   "customer": {
+    "name": "Cliente Genérico Simulado S.L.",
+    "taxId": "B11111119"
+   },
+   "invoiceNumber": "SIM-SINTOTAL-1",
+   "issueDate": null,
+   "currency": "EUR",
+   "lines": [
+    {
+     "description": "Servicio simulado",
+     "quantity": "1",
+     "unitPrice": "100.00",
+     "amount": "100.00"
+    }
+   ],
+   "discountAmount": "0.00",
+   "subtotal": "100.00",
+   "taxRate": "21",
+   "taxAmount": "21.00",
+   "total": null
+  },
+  "printedDate": "15/01/2026",
+  "dateOrder": null,
+  "illegibleFields": [],
+  "illegible": false,
+  "failFirstAttempt": false
  }
 ]

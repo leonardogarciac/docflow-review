@@ -1,21 +1,26 @@
 package dev.lgc.docflow.document;
 
+import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import dev.lgc.docflow.extraction.Extraction;
 import dev.lgc.docflow.extraction.ExtractionResult;
 import dev.lgc.docflow.extraction.Extractor;
 import dev.lgc.docflow.extraction.FileType;
 import dev.lgc.docflow.persistence.DocumentRepository;
+import dev.lgc.docflow.validation.Duplicates;
+import dev.lgc.docflow.validation.Issue;
 import dev.lgc.docflow.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +98,7 @@ public class UploadService {
 			if (started) {
 				status = DocumentStatus.EXTRAYENDO;
 				version++;
-				this.repository.apply(outcome(id, version, attempt, extract(content, attempt)));
+				record(id, version, attempt, extract(content, attempt));
 			}
 			done = true;
 		}
@@ -116,21 +121,38 @@ public class UploadService {
 		}
 	}
 
-	private Transition outcome(UUID id, int version, int attempt, ExtractionResult result) {
-		return switch (result) {
-			case ExtractionResult.Failure failure -> new Transition(id, DocumentStatus.EXTRAYENDO, version,
-					DocumentStatus.ERROR_EXTRACCION, Actor.SISTEMA, "fallo de extracción",
-					Map.of("cause", failure.cause(), "attempt", attempt), 0, 1, null, List.of());
+	/** T3: el resultado del intento, con los duplicados de negocio entre sus problemas (DD-10). */
+	private void record(UUID id, int version, int attempt, ExtractionResult result) {
+		switch (result) {
+			case ExtractionResult.Failure failure -> this.repository.apply(new Transition(id,
+					DocumentStatus.EXTRAYENDO, version, DocumentStatus.ERROR_EXTRACCION, Actor.SISTEMA,
+					"fallo de extracción", Map.of("cause", failure.cause(), "attempt", attempt), 0, 1, null,
+					List.of()));
 			case ExtractionResult.Success success -> {
 				var validated = Validator.validate(success.reading(),
 						LocalDate.ofInstant(this.clock.instant(), this.timeZone));
-				boolean clean = validated.issues().isEmpty();
-				yield new Transition(id, DocumentStatus.EXTRAYENDO, version,
-						clean ? DocumentStatus.LISTO_PARA_REVISAR : DocumentStatus.NECESITA_REVISION, Actor.SISTEMA,
-						clean ? "extracción sin problemas" : "extracción con problemas",
-						Map.of("issues", validated.issues()), 0, 0, validated.extraction(), validated.issues());
+				Extraction extraction = validated.extraction();
+				var key = Duplicates.key(extraction);
+				if (key.isEmpty()) {
+					this.repository.apply(extracted(id, version, extraction, validated.issues()));
+					return;
+				}
+				BigDecimal total = extraction.total() == null ? null : new BigDecimal(extraction.total());
+				this.repository.applyCheckingDuplicates(id, key.get(), candidates -> {
+					var issues = new ArrayList<>(validated.issues());
+					issues.addAll(Duplicates.issues(total, candidates));
+					return extracted(id, version, extraction, List.copyOf(issues));
+				});
 			}
-		};
+		}
+	}
+
+	private static Transition extracted(UUID id, int version, Extraction extraction, List<Issue> issues) {
+		boolean clean = issues.isEmpty();
+		return new Transition(id, DocumentStatus.EXTRAYENDO, version,
+				clean ? DocumentStatus.LISTO_PARA_REVISAR : DocumentStatus.NECESITA_REVISION, Actor.SISTEMA,
+				clean ? "extracción sin problemas" : "extracción con problemas", Map.of("issues", issues), 0, 0,
+				extraction, issues);
 	}
 
 	private void recordInternalFailure(UUID id, DocumentStatus status, int version, int attempt) {

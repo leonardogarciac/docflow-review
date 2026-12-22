@@ -81,6 +81,9 @@ public abstract class ApiTestBase {
 
 	private final HttpClient http = HttpClient.newHttpClient();
 
+	/** Cabecera Accept de las peticiones siguientes, o {@code null} para no enviarla. */
+	protected String accept;
+
 	public record Respuesta(int estado, JsonNode cuerpo) {
 	}
 
@@ -140,8 +143,12 @@ public abstract class ApiTestBase {
 		if (tipo != null) {
 			peticion.header("Content-Type", tipo);
 		}
+		if (this.accept != null) {
+			peticion.header("Accept", this.accept);
+		}
 		try {
 			var respuesta = this.http.send(peticion.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			assertThat(respuesta.headers().firstValue("Content-Type").orElse("")).startsWith("application/json");
 			return new Respuesta(respuesta.statusCode(), JSON.readTree(respuesta.body()));
 		}
 		catch (IOException | InterruptedException e) {

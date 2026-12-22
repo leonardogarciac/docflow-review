@@ -13,6 +13,8 @@ import dev.lgc.docflow.support.ApiTestBase;
 import dev.lgc.docflow.support.Ficheros;
 import dev.lgc.docflow.support.Postgres;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -266,6 +268,35 @@ class SubidaApiTest extends ApiTestBase {
 		esError(enviar("GET", "/no-existe", null, null), 404, "ROUTE_NOT_FOUND");
 		esError(enviar("DELETE", "/documents", null, null), 405, "METHOD_NOT_ALLOWED");
 		esError(enviar("POST", "/health", null, null), 405, "METHOD_NOT_ALLOWED");
+	}
+
+	/** DD-17: se responde en JSON pida lo que pida Accept. */
+	@ParameterizedTest
+	@ValueSource(strings = { "application/xml", "text/html", "esto no es un tipo" })
+	void unaSubidaConCualquierAcceptSeCreaYResponde201EnJson(String pedido) {
+		this.accept = pedido;
+
+		var respuesta = subir(Ficheros.pdf("accept " + pedido));
+
+		assertThat(respuesta.estado()).isEqualTo(201);
+		assertThat(respuesta.cuerpo().path("status").asString()).isEqualTo("LISTO_PARA_REVISAR");
+		assertThat(documentos()).isOne();
+	}
+
+	/** RF-68 y DD-17: tampoco un Accept incompatible deja un error sin código. */
+	@ParameterizedTest
+	@ValueSource(strings = { "application/xml", "text/html", "esto no es un tipo" })
+	void losErroresConCualquierAcceptLlevanCodigoYMensaje(String pedido) {
+		this.accept = pedido;
+
+		esError(enviar("POST", "/documents", null, null), 400, "FILE_MISSING");
+		esError(subir("x.txt", "text/plain", "texto".getBytes(StandardCharsets.UTF_8)), 415,
+				"FILE_TYPE_NOT_ALLOWED");
+		esError(subir(Ficheros.pdfDe(MAXIMO + 1, "grande")), 413, "FILE_TOO_LARGE");
+		esError(enviar("GET", "/no-existe", null, null), 404, "ROUTE_NOT_FOUND");
+		esError(enviar("DELETE", "/documents", null, null), 405, "METHOD_NOT_ALLOWED");
+		provocarFalloDeAuditoria(1, "EXTRAYENDO");
+		esError(subir(Ficheros.pdf("fallo con accept")), 500, "INTERNAL_ERROR");
 	}
 
 }

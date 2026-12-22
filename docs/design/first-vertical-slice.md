@@ -164,6 +164,7 @@ Paquetes bajo `dev.lgc.docflow`:
   - El detalle (O-2) se compone del documento (estado, extracción y decisión), sus `document_issue` por `position`, con `relatedDocumentId`, y sus `audit_entry` por (`at`, `seq`), leídos en una misma transacción de solo lectura REPEATABLE READ para que estado e historial concuerden. La cola y el listado se leen igual.
   - Todo error responde `{"code","message"}`, en español, con el catálogo de la sección 5.3 de la especificación, incluidos `500` `INTERNAL_ERROR`, `404` `ROUTE_NOT_FOUND` y `405` `METHOD_NOT_ALLOWED` (D65).
   - La cola y el listado devuelven los resúmenes con los campos de RF-44.
+  - Se responde siempre en JSON, **ignorando `Accept`**, también en los errores: una subida con `Accept: application/xml` crea el documento y devuelve `201` en JSON. Negociar el formato daría un `406` sin `code` ni `message` (contra RF-68) con el documento ya creado.
   - Techo de lectura tras un rechazo: `server.tomcat.max-swallow-size=32MB` (33 554 432 bytes). Es lo que el servidor lee y descarta del cuerpo que queda por leer cuando ya ha respondido. Por debajo, el cliente termina de enviar y recibe la respuesta; por encima, el servidor cierra la conexión y el cliente puede ver el corte en lugar del `413`. No es ilimitado porque obligaría a leer peticiones de cualquier tamaño, con un hilo ocupado mientras el cliente siga enviando. El ajuste es del conector: vale para todas las rutas.
 - **Pruebas obligatorias de la implementación**, contra el servidor real (no MockMvc); los ajustes de Tomcat y Spring que hagan falta para superarlas se fijan al implementar:
   - O-5 y O-6 con `application/x-www-form-urlencoded`: un JSON válido se acepta y `reason=x` da `INVALID_REQUEST`.
@@ -173,7 +174,8 @@ Paquetes bajo `dev.lgc.docflow`:
   - O-1: un nombre de fichero de 250 caracteres acentuados se acepta si el PDF es válido.
   - O-5 y O-6 con un cuerpo muy superior a 16 KB: el cliente recibe `409` o `400` según el estado, sin corte de conexión, y el intento queda auditado sin motivo ni longitud, con la anotación de límite superado.
   - Fallo interno provocado, ruta inexistente y método no admitido: su código de D65.
-- **Alternativas:** enlace y validación automáticos de Spring (rompen el orden de D48 y dan cuerpos de error sin código); fijar aquí cada ajuste del contenedor (no se puede verificar sin ejecutarlo); para el techo de lectura, el valor por defecto de 2 MB (corta la conexión con ficheros poco mayores que el límite) o sin límite (`-1`); para el cuerpo, 1 MB, sin límite o contarlo sin retenerlo.
+  - Con un `Accept` incompatible o no interpretable: la subida responde `201` en JSON y cada error, en JSON con su código y mensaje.
+- **Alternativas:** enlace y validación automáticos de Spring (rompen el orden de D48 y dan cuerpos de error sin código); fijar aquí cada ajuste del contenedor (no se puede verificar sin ejecutarlo); ante un `Accept` incompatible, rechazar antes de crear el documento (obliga a fijar un código y un formato para ese error); para el techo de lectura, el valor por defecto de 2 MB (corta la conexión con ficheros poco mayores que el límite) o sin límite (`-1`); para el cuerpo, 1 MB, sin límite o contarlo sin retenerlo.
 - **Motivo:** el orden de comprobaciones y los códigos son parte del contrato. El motivo más largo admitido, de 500 caracteres, cabe de sobra en 16 KB, y el límite acota el abuso.
 - **Cubre:** RF-01, RF-15, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-51, RF-53, RF-54, RF-55, RF-56, RF-57, RF-62, RF-68, RF-74, RF-76.
 

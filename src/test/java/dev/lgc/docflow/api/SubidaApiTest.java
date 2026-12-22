@@ -1,5 +1,7 @@
 package dev.lgc.docflow.api;
 
+import java.io.IOException;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.sql.DriverManager;
 import java.util.ArrayList;
@@ -93,6 +95,33 @@ class SubidaApiTest extends ApiTestBase {
 		var sinNombre = subir(null, "application/pdf", Ficheros.pdfDe(MAXIMO, "justo sin nombre"));
 		assertThat(sinNombre.estado()).isEqualTo(201);
 		assertThat(sinNombre.cuerpo().path("file").path("name").asString()).isEmpty();
+	}
+
+	/** DD-17: por encima del techo, el servidor deja de leer y cierra la conexión. */
+	@Test
+	void unaPeticionDesmesuradaNoSeLeeEntera() throws IOException {
+		long anunciado = 200L * 1024 * 1024;
+		long enviado = 0;
+		try (var socket = new Socket("localhost", this.puerto)) {
+			var salida = socket.getOutputStream();
+			salida.write(("POST /documents HTTP/1.1\r\nHost: localhost\r\n"
+					+ "Content-Type: multipart/form-data; boundary=x\r\nContent-Length: " + anunciado + "\r\n\r\n")
+				.getBytes(StandardCharsets.US_ASCII));
+			var bloque = new byte[64 * 1024];
+			try {
+				while (enviado < anunciado) {
+					salida.write(bloque);
+					enviado += bloque.length;
+				}
+			}
+			catch (IOException cortada) {
+				// Es lo esperado: el servidor cierra sin haber leído el resto.
+			}
+		}
+
+		// El margen sobre los 32 MB cubre lo que queda en los búferes del socket.
+		assertThat(enviado).isBetween(32L * 1024 * 1024, 64L * 1024 * 1024);
+		assertThat(documentos()).isZero();
 	}
 
 	/** RF-04 y DD-17. */
